@@ -28,6 +28,19 @@ Settings:
 - Reference read: [`voice-reference.mp3`](./voice-reference.mp3), the trailer
   voiceover (Imani → Amara → Imani → Amara).
 
+### In Runway
+
+The library voices keep their library names (Cecily, Nylo), and Runway has
+no way to rename them. The twins live in the Runway workspace as named assets
+instead. Search Assets for "Imani" or "Amara":
+
+| Asset | Runway ID |
+|---|---|
+| Imani - VoidCard twin (voice Cecily).jpg | asset `f79bdbf8-b7af-4e10-86fc-aa33066bdab6` |
+| Amara - VoidCard twin (voice Nylo).jpg | asset `9b1dbcce-fd0b-4d1b-be8c-5ff5c64bdd2a` |
+| Imani - VoidCard twin voice (Cecily) | speech task `01c7b9ed-b64e-4719-a9da-5f2aeeb6c16e` |
+| Amara - VoidCard twin voice (Nylo) | speech task `9f92ac0c-2302-4a66-b958-31a8eb63e79d` |
+
 ## Look (locked)
 
 - Identical twins, young mixed-race women in their early twenties
