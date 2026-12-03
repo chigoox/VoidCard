@@ -5,18 +5,19 @@ homepage and, eventually, their own Instagram page. Everything below is
 **locked**: reuse these exact voices, references and prompts so the twins look
 and sound the same everywhere.
 
-> Names: **TBD.** Until they're named, refer to them as **Twin 1** and
-> **Twin 2**. Update this file when they are.
+> **Imani** and **Amara.** Imani is the one who sets things up and asks the
+> question; Amara lands the punchline and the tagline. In two-shots Imani is
+> usually on the left and Amara on the right.
 
 ## Voices (locked)
 
 Both are Eleven v4 voices from the Runway voice library. Use the `voiceId`, not
 the display name. Names in the library can change; IDs do not.
 
-| Twin | Voice | voiceId | Character |
+| Twin | Library voice | voiceId | Character |
 |---|---|---|---|
-| **Twin 1** | Cecily | `NQMJRVvPew6HsaebYnZj` | Smooth, calm, a little West Coast. Sets things up, asks the question. |
-| **Twin 2** | Nylo | `GbDIo39THauInuigCmPM` | Deep, warm, conversational. Lands the punchline and the tagline. |
+| **Imani** | Cecily | `NQMJRVvPew6HsaebYnZj` | Smooth, calm, a little West Coast. Sets things up, asks the question. |
+| **Amara** | Nylo | `GbDIo39THauInuigCmPM` | Deep, warm, conversational. Lands the punchline and the tagline. |
 
 Settings:
 
@@ -25,7 +26,7 @@ Settings:
 - Delivery tags: `[laughs]` is fine. **Avoid `[softly]` and `[whispers]`**,
   which make them whisper.
 - Reference read: [`voice-reference.mp3`](./voice-reference.mp3), the trailer
-  voiceover (Twin 1 → Twin 2 → Twin 1 → Twin 2).
+  voiceover (Imani → Amara → Imani → Amara).
 
 ## Look (locked)
 
@@ -41,8 +42,8 @@ Reference images (always pass at least one when generating):
 
 | File | Use |
 |---|---|
-| [`twin-1-portrait.jpg`](./twin-1-portrait.jpg) | Front-facing head-and-shoulders. Talking videos for Twin 1. |
-| [`twin-2-portrait.jpg`](./twin-2-portrait.jpg) | Front-facing head-and-shoulders. Talking videos for Twin 2. |
+| [`imani-portrait.jpg`](./imani-portrait.jpg) | Front-facing head-and-shoulders. Talking videos for Imani. |
+| [`amara-portrait.jpg`](./amara-portrait.jpg) | Front-facing head-and-shoulders. Talking videos for Amara. |
 | [`/apps/web/public/marketing/premium-duo.png`](../../apps/web/public/marketing/premium-duo.png) | The original pair. Strongest identity reference. |
 | [`/apps/web/public/marketing/luxury-banner.png`](../../apps/web/public/marketing/luxury-banner.png) | Wide pair and lounge setting. |
 
@@ -74,6 +75,6 @@ scene.
 
 - Confident, warm, a little teasing. They're in on the joke; the customer is too.
 - Short lines. They finish each other's thoughts.
-- The tagline belongs to Twin 2: **"The last business card you'll ever print."**
+- The tagline belongs to Amara: **"The last business card you'll ever print."**
 - Copy they've used: "Still handing out paper cards?" / "Cute. We just tap." /
   "One tap — they book you, shop you, and save you."
