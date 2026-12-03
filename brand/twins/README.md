@@ -1,0 +1,74 @@
+# The VoidCard Twins: mascot brand sheet
+
+The twins are VoidCard's on-screen mascots. They appear in ads, the trailer, the
+homepage and, eventually, their own Instagram page. Everything below is
+**locked**: reuse these exact voices, references and prompts so the twins look
+and sound the same everywhere.
+
+> Names: **TBD.** Until they're named, refer to them as **Twin 1** and
+> **Twin 2**. Update this file when they are.
+
+## Voices (locked)
+
+Both are Eleven v4 voices from the Runway voice library. Use the `voiceId`, not
+the display name. Names in the library can change; IDs do not.
+
+| Twin | Voice | voiceId | Character |
+|---|---|---|---|
+| **Twin 1** | Cecily | `NQMJRVvPew6HsaebYnZj` | Smooth, calm, a little West Coast. Sets things up, asks the question. |
+| **Twin 2** | Nylo | `GbDIo39THauInuigCmPM` | Deep, warm, conversational. Lands the punchline and the tagline. |
+
+Settings:
+
+- Model: `eleven_v4`. Use `dialogue` for back-and-forth between the twins.
+- `stability: 0.5`. Lower sounds more emotional, higher sounds flatter.
+- Delivery tags: `[laughs]` is fine. **Avoid `[softly]` and `[whispers]`**,
+  which make them whisper.
+- Reference read: [`voice-reference.mp3`](./voice-reference.mp3), the trailer
+  voiceover (Twin 1 → Twin 2 → Twin 1 → Twin 2).
+
+## Look (locked)
+
+- Identical twins, young mixed-race women in their early twenties
+- Warm golden-tan skin, platinum blonde straight hair with a centre part, full lips
+- Gold hoop earrings, thin gold chain, gold bracelet and rings
+- Black satin blazers
+- Prop: matte black VoidCard with the gold radiating **V** emblem
+- World: dark lounge or boutique, warm gold practical lights, black marble,
+  walnut and brass
+
+Reference images (always pass at least one when generating):
+
+| File | Use |
+|---|---|
+| [`twin-1-portrait.jpg`](./twin-1-portrait.jpg) | Front-facing head-and-shoulders. Talking videos for Twin 1. |
+| [`twin-2-portrait.jpg`](./twin-2-portrait.jpg) | Front-facing head-and-shoulders. Talking videos for Twin 2. |
+| [`/apps/web/public/marketing/premium-duo.png`](../../apps/web/public/marketing/premium-duo.png) | The original pair. Strongest identity reference. |
+| [`/apps/web/public/marketing/luxury-banner.png`](../../apps/web/public/marketing/luxury-banner.png) | Wide pair and lounge setting. |
+
+When a model drifts (paler skin, older faces), add this to the prompt:
+
+> Exactly the same identical twin women as in the reference — young mixed-race
+> women in their early twenties with warm golden-tan skin, platinum blonde
+> straight hair with a centre part, full lips, gold hoop earrings, black satin
+> blazers.
+
+## Making content
+
+| You want | How |
+|---|---|
+| A twin talking to camera (reels, stories) | `generate_talking_video` with `image` = that twin's portrait, `voiceId` = her voice, and the script |
+| The twins talking to each other | `generate_speech` (`eleven_v4`, `dialogue` with both voiceIds), then `generate_talking_video` with the `audio`, or lay it over B-roll |
+| A new scene or B-roll | `generate_image` (`nano-banana-pro`, references above), then `generate_video` (`kling-4`, 1080p, the image as `startFrame`) |
+| A voiceover only | `generate_speech` (`eleven_v4`, the voiceId) |
+
+Runway's saved "Characters" only support Runway's built-in voices, so the
+twins aren't saved there. Use the portraits and voiceIds above instead.
+
+## Voice and tone
+
+- Confident, warm, a little teasing. They're in on the joke; the customer is too.
+- Short lines. They finish each other's thoughts.
+- The tagline belongs to Twin 2: **"The last business card you'll ever print."**
+- Copy they've used: "Still handing out paper cards?" / "Cute. We just tap." /
+  "One tap — they book you, shop you, and save you."
