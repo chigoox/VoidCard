@@ -62,8 +62,13 @@ When a model drifts (paler skin, older faces), add this to the prompt:
 | A new scene or B-roll | `generate_image` (`nano-banana-pro`, references above), then `generate_video` (`kling-4`, 1080p, the image as `startFrame`) |
 | A voiceover only | `generate_speech` (`eleven_v4`, the voiceId) |
 
+| The twins speaking on camera inside a scene (trailer, ads) | `generate_speech` for the line, then `generate_video` with `model: "seedance-2.5"`, the scene still as `referenceImages`, and the line as `referenceAudio`. Say in the prompt which twin (left or right) speaks which words. Use the clip's own audio: Seedance re-performs the line close to the reference voice (same pitch, slightly darker tone), and its lip-sync follows its own take. |
+
 Runway's saved "Characters" only support Runway's built-in voices, so the
-twins aren't saved there. Use the portraits and voiceIds above instead.
+twins aren't saved there. Use the portraits and voiceIds above instead. For an
+exact-voice match, use `generate_talking_video` with a portrait and the voiceId.
+That lip-syncs to the precise audio, but as a single talking head rather than a
+scene.
 
 ## Voice and tone
 
