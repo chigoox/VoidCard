@@ -73,6 +73,7 @@ const PHOTO = (name: string) => `/showcase/photos/${name}.jpg`;
 const P = {
   stylistHero: PHOTO("stylist-hero"),
   stylistAtelier: PHOTO("stylist-atelier"),
+  creatorAvatar: PHOTO("creator-avatar"),
   fashionHero: PHOTO("fashion-hero"),
   fashionLook1: PHOTO("fashion-look-1"),
   fashionLook2: PHOTO("fashion-look-2"),
@@ -119,6 +120,17 @@ function email(label: string, address: string, design?: SectionDesign): SectionR
   return { id: uid(), type: "email", visible: true, design, props: { label, email: address } };
 }
 
+function tipJar(amounts: number[], display?: SectionRecord["display"], design?: SectionDesign): SectionRecord {
+  // Shows the tip buttons before Stripe is connected; checkout opens once it is.
+  return { id: uid(), type: "tip", visible: true, display, design, props: { stripeAccountId: "", amounts } };
+}
+function signup(title: string, design?: SectionDesign, display?: SectionRecord["display"]): SectionRecord {
+  return { id: uid(), type: "form", visible: true, design, display, props: { title, fields: [{ name: "email", label: "Email", required: true, type: "email" }], successMessage: "You're in — see you Sunday.", proLeadMode: false, requireConsent: false, requireCaptcha: false } };
+}
+function qr(url: string, label: string, display?: SectionRecord["display"]): SectionRecord {
+  return { id: uid(), type: "qr", visible: true, display, props: { url, label } };
+}
+
 type Sample = StoreSample;
 /** A shop pre-filled with sample products; they show in previews until real products are picked. */
 function store(title: string, samples: Sample[], opts: { layout?: "grid" | "list"; buttonLabel?: string; design?: SectionDesign; display?: SectionRecord["display"] } = {}): SectionRecord {
@@ -157,6 +169,29 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
       quote("She saw the version of me I kept putting off. Every piece still feels inevitable.", "Camille R.", "Gallery director, Paris", { surface: "outline", font: "display", scale: "lg", radius: 26, padding: 34, align: "start" }, motion("reveal", 120)),
       link("Book a consultation", "https://example.com/book", "gold", motion("rise", 240)),
       social(handle, ["instagram", "tiktok"]),
+    ],
+  },
+  {
+    id: "jade-monroe",
+    name: "Jade Monroe",
+    description: "Creator link-in-bio · link stack, booking, tip jar, newsletter, QR.",
+    themeId: "peach-fuzz",
+    desktop: { preset: "wide", maxWidth: 760, gap: 16, rowHeight: 36, tiles: "none" },
+    build: (handle) => [
+      header(
+        { name: "Jade Monroe", handle, tagline: "Podcast host & brand storyteller. New episodes every Sunday.", descriptors: ["Creator", "Podcast", "Speaker"], layout: "center", avatarUrl: P.creatorAvatar, avatarShape: "circle", avatarRing: "gradient" },
+        {},
+        motion("rise", 0, "load"),
+      ),
+      link("New episode: Soft Life, Hard Numbers", "https://open.spotify.com", "gold", motion("rise", 60)),
+      link("Watch the podcast on YouTube", "https://youtube.com", "card", motion("rise", 100)),
+      link("Shop my favorites", "https://example.com/favorites", "card", motion("rise", 140)),
+      link("Work with me — media kit", "https://example.com/media-kit", "card", motion("rise", 180)),
+      booking(handle, "Book me for your event", motion("rise", 220), { radius: 48 }),
+      signup("Get the Sunday letter", { surface: "card", shadow: "soft", radius: 24, padding: 22 }, motion("rise", 260)),
+      tipJar([300, 500, 1000], motion("rise", 300)),
+      social(handle, ["instagram", "tiktok", "youtube", "x"]),
+      qr("https://vcard.ed5enterprise.com/examples/jade-monroe", "Scan to open my page", motion("rise", 340)),
     ],
   },
   {

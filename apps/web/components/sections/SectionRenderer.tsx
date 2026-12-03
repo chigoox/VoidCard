@@ -522,7 +522,7 @@ function renderSectionInner(
         </a>
       );
     case "tip":
-      return <TipSectionClient stripeAccountId={section.props.stripeAccountId} amounts={section.props.amounts} username={username} />;
+      return <TipSectionClient stripeAccountId={section.props.stripeAccountId} amounts={section.props.amounts} username={username} preview={showSamples} />;
     case "gallery":
       return (
         <GallerySectionClient

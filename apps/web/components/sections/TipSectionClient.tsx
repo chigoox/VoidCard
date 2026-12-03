@@ -10,10 +10,13 @@ export function TipSectionClient({
   stripeAccountId,
   amounts,
   username,
+  preview = false,
 }: {
   stripeAccountId: string;
   amounts: number[];
   username?: string;
+  /** Example pages and the editor: show the jar as live even before Stripe is connected. */
+  preview?: boolean;
 }) {
   const [pendingAmount, setPendingAmount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +25,7 @@ export function TipSectionClient({
 
   function startTip(amountCents: number) {
     if (!connected) {
-      setError("Tips are not connected yet.");
+      setError(preview ? "Example tip jar — tips go live once Stripe is connected." : "Tips are not connected yet.");
       return;
     }
 
@@ -74,14 +77,14 @@ export function TipSectionClient({
               background: "transparent",
             }}
             onClick={() => startTip(amount)}
-            disabled={pending || !connected}
+            disabled={pending || (!connected && !preview)}
             data-testid={`tip-${amount}`}
           >
             {pendingAmount === amount ? "Opening..." : `$${(amount / 100).toFixed(0)}`}
           </button>
         ))}
       </div>
-      {error ? <p className="mt-2 text-xs" style={{ color: "#fca5a5" }}>{error}</p> : null}
+      {error ? <p className="mt-2 text-xs" style={{ color: preview && !connected ? "var(--vc-fg-mute, #a8a39a)" : "#fca5a5" }} role="status">{error}</p> : null}
     </div>
   );
 }
