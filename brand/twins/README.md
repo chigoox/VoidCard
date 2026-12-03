@@ -41,6 +41,19 @@ instead. Search Assets for "Imani" or "Amara":
 | Imani - VoidCard twin voice (Cecily) | speech task `01c7b9ed-b64e-4719-a9da-5f2aeeb6c16e` |
 | Amara - VoidCard twin voice (Nylo) | speech task `9f92ac0c-2302-4a66-b958-31a8eb63e79d` |
 
+They are also saved as Runway **Characters**, for quick talking-head videos
+and live conversations in the Runway web app:
+
+| Character | characterId | Voice |
+|---|---|---|
+| Imani (VoidCard) | `3bb388e0-de2f-4aa1-a0d9-81e3103e016c` | `nina` (smooth): closest built-in match to Cecily |
+| Amara (VoidCard) | `fddf6b4a-9749-45cf-89de-a910cd2f74e8` | `luna` (persuasive): closest built-in match to Nylo |
+
+Characters can only use Runway's built-in voices, so they **don't** sound like
+the official Cecily and Nylo voices. Use them for drafts, quick replies and
+live chats. For anything public (ads, reels, the IG page), use the portrait
+with the official voiceId, as described below.
+
 ## Look (locked)
 
 - Identical twins, young mixed-race women in their early twenties
