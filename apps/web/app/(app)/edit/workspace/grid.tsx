@@ -151,7 +151,7 @@ type Interaction =
 const TileContent = memo(function TileContent({ section }: { section: Section }) {
   const parsed = SectionSchema.safeParse(section);
   if (!parsed.success) return <div className="p-3 text-xs text-red-200">Fix this section to preview it.</div>;
-  return <SectionRenderer section={parsed.data} isTop={false} topBleedOffset="none" />;
+  return <SectionRenderer section={parsed.data} isTop={false} topBleedOffset="none" showSamples />;
 });
 
 export function GridCanvas({

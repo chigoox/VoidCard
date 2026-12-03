@@ -110,6 +110,7 @@ export function SectionRenderer({
   editHref,
   isTop,
   topBleedOffset = "page",
+  showSamples = false,
 }: {
   section: Section;
   verified?: boolean;
@@ -118,6 +119,8 @@ export function SectionRenderer({
   editHref?: string;
   isTop?: boolean;
   topBleedOffset?: "page" | "none";
+  /** Previews only: let a store with no real products show its sample products. */
+  showSamples?: boolean;
 }) {
   if (!section.visible) return null;
   const animation = section.display?.animation ?? "none";
@@ -147,7 +150,7 @@ export function SectionRenderer({
         style={{ ...(topBleedOffset === "none" ? {} : { paddingTop: "env(safe-area-inset-top, 0px)" }), ...(design?.style as CSSProperties | undefined) }}
       >
         <DesignMedia section={section} />
-        {renderSectionInner(section, verified, username, canEdit, editHref, true)}
+        {renderSectionInner(section, verified, username, canEdit, editHref, true, showSamples)}
       </div>
     );
 
@@ -163,7 +166,7 @@ export function SectionRenderer({
   const sectionFrame = (
     <div data-vc-section data-section-type={section.type} {...designProps}>
       <DesignMedia section={section} />
-      {renderSectionInner(section, verified, username, canEdit, editHref)}
+      {renderSectionInner(section, verified, username, canEdit, editHref, false, showSamples)}
     </div>
   );
 
@@ -183,6 +186,7 @@ function renderSectionInner(
   canEdit?: boolean,
   editHref?: string,
   topBleed?: boolean,
+  showSamples?: boolean,
 ) {
   switch (section.type) {
     case "header": {
@@ -551,6 +555,7 @@ function renderSectionInner(
           layout={section.props.layout}
           showPrice={section.props.showPrice}
           buttonLabel={section.props.buttonLabel}
+          samples={showSamples ? section.props.samples : undefined}
           username={username}
         />
       );

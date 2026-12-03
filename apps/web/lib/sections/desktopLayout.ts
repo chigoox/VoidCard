@@ -172,7 +172,7 @@ export function defaultTileSize(section: Section, rowHeight = DEFAULT_DESKTOP_SE
     case "email":
     case "schedule": return { w: 4, h: rows(64) };
     case "social": return { w: 6, h: rows(72) };
-    case "image": return { w: 6, h: rows(320) };
+    case "image": return section.props.fullWidth ? { w: 12, h: rows(420) } : { w: 6, h: rows(320) };
     case "video": return { w: section.props.aspect === "21/9" ? 12 : 6, h: rows(section.props.aspect === "21/9" ? 380 : 320) };
     case "youtube": return { w: 6, h: rows(320) };
     case "spotify": return { w: 6, h: rows(160) };
@@ -186,7 +186,8 @@ export function defaultTileSize(section: Section, rowHeight = DEFAULT_DESKTOP_SE
     case "qr": return { w: 3, h: rows(260) };
     case "tip": return { w: 6, h: rows(200) };
     case "store": return { w: 12, h: rows(420) };
-    case "booking": return { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
+    // Button mode is a single call-to-action; only the inline calendar needs the height.
+    case "booking": return section.props.mode === "button" ? { w: 12, h: rows(72) } : { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
     case "stats": return { w: 6, h: rows(110) };
     case "testimonial": return { w: 4, h: rows(180) };
     case "feature": return { w: 4, h: rows(160) };
@@ -307,6 +308,13 @@ export type DesktopPresetId = (typeof DESKTOP_PRESETS)[number]["id"];
 
 const COMPACT_TYPES = new Set<Section["type"]>(["link", "phone", "email", "schedule"]);
 const FULL_TYPES = new Set<Section["type"]>(["divider", "spacer", "gallery", "store", "booking"]);
+/** Full-row sections: always-wide types plus full-bleed images and cinematic video. */
+function isFullWidth(section: Section) {
+  if (FULL_TYPES.has(section.type)) return true;
+  if (section.type === "image") return section.props.fullWidth === true;
+  if (section.type === "video") return section.props.aspect === "21/9";
+  return false;
+}
 
 export function applyDesktopPreset(sections: Section[], preset: DesktopPresetId, rowHeight = DEFAULT_DESKTOP_SETTINGS.rowHeight): Section[] {
   const visible = sections.filter(isDesktopVisible);
@@ -332,7 +340,7 @@ export function applyDesktopPreset(sections: Section[], preset: DesktopPresetId,
     if (header) items.push({ id: header.id, x: 0, y: 0, w: 12, h: size(header).h });
     for (const section of body) {
       const base = size(section);
-      const w = COMPACT_TYPES.has(section.type) ? 3 : FULL_TYPES.has(section.type) ? 12 : section.type === "qr" ? 3 : 6;
+      const w = COMPACT_TYPES.has(section.type) ? 3 : isFullWidth(section) ? 12 : section.type === "qr" ? 3 : 6;
       items.push({ id: section.id, ...findFreeSpot(items, w, base.h) });
       if (COMPACT_TYPES.has(section.type)) extra.set(section.id, { align: "center" });
     }
@@ -342,7 +350,7 @@ export function applyDesktopPreset(sections: Section[], preset: DesktopPresetId,
     const columns = [top, top];
     for (const section of body) {
       const base = size(section);
-      if (FULL_TYPES.has(section.type)) {
+      if (isFullWidth(section)) {
         const y = Math.max(...columns);
         items.push({ id: section.id, x: 0, y, w: 12, h: base.h });
         columns[0] = columns[1] = y + base.h;

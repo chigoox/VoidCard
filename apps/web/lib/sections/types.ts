@@ -159,7 +159,7 @@ const Base = z.object({
 const Header = Base.extend({
   type: z.literal("header"),
   props: z.object({
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: MediaUrl.optional(),
     coverUrl: MediaUrl.optional(),
     // Looping, muted banner video; coverUrl doubles as its poster.
     coverVideoUrl: MediaUrl.optional(),
@@ -276,6 +276,22 @@ const Social = Base.extend({
 const QR = Base.extend({ type: z.literal("qr"), props: z.object({ url: z.string().url(), label: z.string().optional() }) });
 const Tip = Base.extend({ type: z.literal("tip"), props: z.object({ stripeAccountId: z.string(), amounts: z.array(z.number().int().positive()).default([200, 500, 1000]) }) });
 const Schedule = Base.extend({ type: z.literal("schedule"), props: z.object({ provider: z.enum(["calcom", "calendly", "ed5"]), url: z.string().url() }) });
+// Example products that designed templates ship with. They only render in
+// previews (example pages, the editor) and only while no real products are
+// picked; a published page never shows them to visitors.
+export const StoreSample = z.object({
+  name: z.string().trim().min(1).max(80),
+  description: z.string().max(300).optional(),
+  priceCents: z.number().int().min(0).max(10_000_000),
+  currency: z.string().length(3).default("usd"),
+  image: MediaUrl,
+  images: z.array(MediaUrl).max(6).optional(),
+  kind: z.enum(["physical", "digital"]).default("physical"),
+  variants: z.array(z.string().trim().min(1).max(40)).max(8).optional(),
+  soldOut: z.boolean().optional(),
+});
+export type StoreSample = z.infer<typeof StoreSample>;
+
 const Store = Base.extend({
   type: z.literal("store"),
   props: z.object({
@@ -284,6 +300,7 @@ const Store = Base.extend({
     layout: z.enum(STORE_LAYOUTS).default("grid"),
     showPrice: z.boolean().default(true),
     buttonLabel: z.string().max(40).default("Buy now"),
+    samples: z.array(StoreSample).max(8).optional(),
   }),
 });
 
@@ -317,7 +334,7 @@ const Testimonial = Base.extend({
     quote: z.string().trim().min(1).max(600),
     author: z.string().max(80).default(""),
     role: z.string().max(80).optional(),
-    avatarUrl: z.string().url().optional(),
+    avatarUrl: MediaUrl.optional(),
     rating: z.number().int().min(0).max(5).optional(),
   }),
 });

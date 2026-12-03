@@ -586,7 +586,7 @@ function PreviewSection({ section, isTop, topBleedOffset }: { section: SectionRe
     );
   }
 
-  return <SectionRenderer section={parsed.data} isTop={isTop} topBleedOffset={topBleedOffset} />;
+  return <SectionRenderer section={parsed.data} isTop={isTop} topBleedOffset={topBleedOffset} showSamples />;
 }
 
 function SectionEditorFields({
@@ -1525,6 +1525,23 @@ function StoreSectionEditorRow({
           Show prices
         </label>
       </div>
+
+      {p.samples && p.samples.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-gold/30 bg-gold/5 p-3 text-xs text-ivory-mute" data-testid={`store-samples-${section.id}`}>
+          <p className="min-w-0 flex-1">
+            {p.productIds.length === 0
+              ? `The preview shows ${p.samples.length} sample products from the template. Visitors won't see them — pick your own products below to fill this shop.`
+              : "Your products replace the template's sample products."}
+          </p>
+          <button
+            type="button"
+            className="rounded-pill border border-onyx-700 px-3 py-1 text-ivory hover:border-gold"
+            onClick={() => onChange({ ...section, props: { ...p, samples: undefined } })}
+          >
+            Remove samples
+          </button>
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <p className="text-[11px] uppercase tracking-[0.25em] text-ivory-mute">

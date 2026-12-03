@@ -24,7 +24,7 @@ export function ShowcaseProfile({ template, handle }: { template: ShowcaseTempla
         <ProfileStack
           sections={sections}
           settings={settings}
-          renderSection={(s, i) => <SectionRenderer key={s.id} section={s} isTop={i === 0} username={handle} />}
+          renderSection={(s, i) => <SectionRenderer key={s.id} section={s} isTop={i === 0} username={handle} showSamples />}
         />
       </div>
     </main>
@@ -44,10 +44,19 @@ function luminance(hex: string) {
 
 /** Cover media and a button colour that reads on the dark gallery cards. */
 export function showcaseCover(template: ShowcaseTemplate) {
-  const header = template.build("example").find((s) => s.type === "header");
+  const built = template.build("example");
+  const header = built.find((s) => s.type === "header");
   const themeAccent = getThemePreset(template.themeId).vars["--vc-accent"] ?? "#d4af37";
   // Near-black accents (e.g. ivory-noir) vanish on a dark card; fall back to ivory.
   const accent = luminance(themeAccent) < 0.12 ? "#f5f1e8" : themeAccent;
-  if (header?.type !== "header") return { image: undefined, video: undefined, tagline: "", accent };
-  return { image: header.props.coverUrl, video: header.props.coverVideoUrl, tagline: header.props.tagline ?? "", accent };
+  const tagline = header?.type === "header" ? header.props.tagline ?? "" : "";
+  if (header?.type === "header" && header.props.coverUrl) {
+    return { image: header.props.coverUrl, video: header.props.coverVideoUrl, tagline, accent };
+  }
+  // Pages that open with their own media instead of a header cover.
+  for (const section of built) {
+    if (section.type === "video" && section.props.poster) return { image: section.props.poster, video: section.props.src, tagline, accent };
+    if (section.type === "image") return { image: section.props.src, video: undefined, tagline, accent };
+  }
+  return { image: undefined, video: undefined, tagline, accent };
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties
 import { createPortal } from "react-dom";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { ProfileImage } from "@/components/profile/ProfileImage";
+import type { StoreSample } from "@/lib/sections/types";
 
 type StoreLayout = "grid" | "list";
 type StoreShelf = "digital" | "physical";
@@ -20,6 +21,8 @@ type PublicProduct = {
   inventory: number | null;
   shippable: boolean;
   digital: boolean;
+  /** Example product from a designed template; checkout is disabled. */
+  sample?: boolean;
 };
 
 type PublicProductVariant = {
@@ -58,6 +61,24 @@ function fmtMoney(cents: number, currency: string) {
   }
 }
 
+function sampleToProduct(sample: StoreSample, index: number): PublicProduct {
+  const digital = sample.kind === "digital";
+  return {
+    id: `sample-${index}`,
+    name: sample.name,
+    description: sample.description ?? null,
+    image_url: sample.image,
+    image_urls: [sample.image, ...(sample.images ?? [])],
+    variants: (sample.variants ?? []).map((name, i) => ({ id: `sample-${index}-${i}`, name, price_delta_cents: 0, inventory: null, active: true })),
+    price_cents: sample.priceCents,
+    currency: sample.currency ?? "usd",
+    inventory: sample.soldOut ? 0 : null,
+    shippable: !digital,
+    digital,
+    sample: true,
+  };
+}
+
 function matchesStoreShelf(product: PublicProduct, shelf: StoreShelf) {
   if (shelf === "digital") return product.digital;
   return product.shippable || !product.digital;
@@ -75,6 +96,7 @@ export function StoreSectionClient({
   layout,
   showPrice,
   buttonLabel,
+  samples,
   username,
 }: {
   title: string;
@@ -82,11 +104,18 @@ export function StoreSectionClient({
   layout: StoreLayout;
   showPrice: boolean;
   buttonLabel: string;
+  /** Only passed in previews; shown while no real products are picked. */
+  samples?: StoreSample[];
   username?: string;
 }) {
-  const [products, setProducts] = useState<PublicProduct[] | null>(null);
+  const sampleProducts = useMemo(
+    () => (productIds.length === 0 && samples && samples.length > 0 ? samples.map(sampleToProduct) : null),
+    [productIds.length, samples],
+  );
+  const [fetchedProducts, setProducts] = useState<PublicProduct[] | null>(null);
+  const products = sampleProducts ?? fetchedProducts;
   const [error, setError] = useState<string | null>(null);
-  const [activeShelf, setActiveShelf] = useState<StoreShelf>("digital");
+  const [pickedShelf, setActiveShelf] = useState<StoreShelf | null>(null);
   const idsKey = useMemo(() => productIds.join(","), [productIds]);
   const sectionTitle = title.trim() || "Shop";
 
@@ -120,6 +149,9 @@ export function StoreSectionClient({
     };
   }, [idsKey, productIds]);
 
+  const isSampleStore = sampleProducts !== null;
+  // Open on the shelf of the first product so the owner's lead item shows first.
+  const activeShelf: StoreShelf = pickedShelf ?? (products?.[0] && !products[0].digital ? "physical" : "digital");
   const hasDigital = useMemo(() => (products ?? []).some((product) => matchesStoreShelf(product, "digital")), [products]);
   const hasPhysical = useMemo(() => (products ?? []).some((product) => matchesStoreShelf(product, "physical")), [products]);
   const showShelfToggle = hasDigital && hasPhysical;
@@ -138,7 +170,7 @@ export function StoreSectionClient({
       : "Curated shop";
   const layoutClassName = layout === "grid" ? "grid gap-4 sm:grid-cols-2" : "grid gap-4";
 
-  if (productIds.length === 0) {
+  if (productIds.length === 0 && !isSampleStore) {
     return (
       <div
         className="p-4 text-center text-sm"
@@ -208,7 +240,9 @@ export function StoreSectionClient({
                 {sectionTitle}
               </h3>
               <p className="max-w-md text-sm leading-6" style={{ color: "var(--vc-fg-mute, #a8a39a)" }}>
-                {visibleCount} {visibleCount === 1 ? "item" : "items"} ready for checkout.
+                {isSampleStore
+                  ? `${visibleCount} ${visibleCount === 1 ? "piece" : "pieces"} · secure checkout, shipped or delivered instantly.`
+                  : `${visibleCount} ${visibleCount === 1 ? "item" : "items"} ready for checkout.`}
               </p>
             </div>
           </div>
@@ -355,6 +389,10 @@ function ProductCard({
 
   function buy() {
     setError(null);
+    if (product.sample) {
+      setError("This is an example store — checkout opens once you add your own products.");
+      return;
+    }
     start(async () => {
       const res = await fetch("/api/stripe/connect/checkout", {
         method: "POST",
@@ -544,7 +582,7 @@ function ProductCard({
             </button>
           </div>
           {error ? (
-            <p className="text-[11px]" style={{ color: "#fca5a5" }}>
+            <p className="text-[11px]" style={{ color: product.sample ? "var(--vc-fg-mute, #a8a39a)" : "#fca5a5" }} role="status">
               {error}
             </p>
           ) : null}
@@ -754,7 +792,7 @@ function ProductDetailsModal({
               </label>
             ) : null}
 
-            {error ? <p className="text-xs" style={{ color: "#fca5a5" }}>{error}</p> : null}
+            {error ? <p className="text-xs" style={{ color: product.sample ? "var(--vc-fg-mute, #a8a39a)" : "#fca5a5" }} role="status">{error}</p> : null}
 
             <button
               type="button"
