@@ -110,11 +110,17 @@ const S = {
 function gallery(photos: Array<[string, string]>, design: SectionDesign, display?: SectionRecord["display"], layout: "grid" | "masonry" | "carousel" = "grid"): SectionRecord {
   return { id: uid(), type: "gallery", visible: true, design, display, props: { images: photos.map(([src, alt]) => ({ src, alt })), layout, lightbox: true, carouselFullWidth: false, filters: [], showCategoryStories: false } };
 }
-function booking(handle: string, ctaLabel: string, display?: SectionRecord["display"], design?: SectionDesign): SectionRecord {
-  // Button mode works before a Boox account is connected; switch to "embed"
-  // in the editor to show the live calendar inline.
-  return { id: uid(), type: "booking", visible: true, display, design, props: { provider: "boox", ownerSlug: handle, mode: "button", theme: "onyx", height: 820, ctaLabel } };
+type BookingSamples = NonNullable<Extract<SectionRecord, { type: "booking" }>["props"]["samples"]>;
+function booking(handle: string, ctaLabel: string, display?: SectionRecord["display"], design?: SectionDesign, samples?: BookingSamples, heading?: string): SectionRecord {
+  // With samples: the native widget (pick service → time → details) runs on
+  // example data so the showcase demonstrates in-page booking. Without: a
+  // single button that opens Boox, which works before an account is linked.
+  return {
+    id: uid(), type: "booking", visible: true, display, design,
+    props: { provider: "boox", ownerSlug: handle, mode: samples ? "native" : "button", theme: "onyx", height: 820, ctaLabel, heading, samples },
+  };
 }
+const svc = (name: string, dollars: number, durationMinutes: number, description?: string) => ({ name, priceCents: dollars * 100, durationMinutes, description });
 
 function email(label: string, address: string, design?: SectionDesign): SectionRecord {
   return { id: uid(), type: "email", visible: true, design, props: { label, email: address } };
@@ -187,7 +193,10 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
       link("Watch the podcast on YouTube", "https://youtube.com", "card", motion("rise", 100)),
       link("Shop my favorites", "https://example.com/favorites", "card", motion("rise", 140)),
       link("Work with me — media kit", "https://example.com/media-kit", "card", motion("rise", 180)),
-      booking(handle, "Book me for your event", motion("rise", 220), { radius: 48 }),
+      booking(handle, "Book me for your event", motion("rise", 220), { radius: 48 }, {
+        depositCents: 5000,
+        services: [svc("Podcast guest spot", 250, 60, "Remote or in studio"), svc("Keynote talk", 1500, 90, "Creator economy & audience"), svc("Brand strategy call", 150, 45)],
+      }, "Book Jade"),
       signup("Get the Sunday letter", { surface: "card", shadow: "soft", radius: 24, padding: 22 }, motion("rise", 260)),
       tipJar([300, 500, 1000], motion("rise", 300)),
       social(handle, ["instagram", "tiktok", "youtube", "x"]),
@@ -256,7 +265,10 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
         { radius: 30, shadow: "lift" },
         motion("blur-in", 0, "load"),
       ),
-      booking(handle, "Book your chair", motion("rise", 60), { shadow: "glow", radius: 48 }),
+      booking(handle, "Book your chair", motion("rise", 60), { shadow: "glow", radius: 48 }, {
+        depositCents: 2500,
+        services: [svc("Silk press", 85, 90, "Wash, blow-out & press"), svc("Balayage", 220, 180, "Includes toner & gloss"), svc("Signature waves", 95, 75), svc("Trim & treatment", 60, 45)],
+      }, "Book your chair"),
       gallery([[P.hairWork1, "Platinum silk press"], [P.hairWork2, "Sleek glass-hair finish"], [P.hairWork3, "Soft evening waves"]], { radius: 26 }, motion("reveal", 100), "masonry"),
       text("## Service menu\n**Signature silk press** — from $95\n\n**Lived-in blonde** — from $240\n\n**Precision cut & finish** — from $80\n\n**Hand-tied extensions** — consult", { surface: "glass", shadow: "soft", align: "start", radius: 26, padding: 30 }, motion("rise", 140)),
       store("Aftercare", [
@@ -279,7 +291,10 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
         { accent: "#f9a8d4" },
         motion("rise", 0, "load"),
       ),
-      booking(handle, "Book your set", motion("scale-in", 60), { shadow: "glow", radius: 48, accent: "#ec4899" }),
+      booking(handle, "Book your set", motion("scale-in", 60), { shadow: "glow", radius: 48, accent: "#ec4899" }, {
+        depositCents: 2000,
+        services: [svc("Gel-X full set", 75, 90, "Any length, solid color"), svc("Chrome & cat-eye", 90, 105), svc("Structured manicure", 55, 60), svc("Fill (2–3 weeks)", 50, 60)],
+      }, "Book your set"),
       store("Salon sets, at home", [
         { name: "Pink chrome press-ons", description: "Our best-selling almond set, hand-finished in the studio. 24 nails in 12 sizes, glue and file included.", priceCents: usd(48), currency: "usd", image: S.pressOns, images: [P.nailsSet1], kind: "physical", variants: ["Short almond", "Medium almond", "Long almond"] },
         { name: "Rose cuticle oil duo", description: "Pen for your bag, bottle for your nightstand.", priceCents: usd(24), currency: "usd", image: S.cuticleOil, kind: "physical" },

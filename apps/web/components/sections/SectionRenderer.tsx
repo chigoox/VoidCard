@@ -568,6 +568,8 @@ function renderSectionInner(
           ctaLabel={section.props.ctaLabel}
           mode={section.props.mode}
           style={cardStyle}
+          heading={section.props.heading}
+          samples={showSamples ? section.props.samples : undefined}
         />
       );
     case "stats": {

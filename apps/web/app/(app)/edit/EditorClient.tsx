@@ -1292,10 +1292,11 @@ function SectionEditorFields({
               <select
                 className={INPUT_CLASS_NAME}
                 value={p.mode}
-                onChange={(event) => onChange({ ...section, props: { ...p, mode: event.target.value as "embed" | "button" } })}
+                onChange={(event) => onChange({ ...section, props: { ...p, mode: event.target.value as "native" | "embed" | "button" } })}
               >
-                <option value="embed">Embed widget</option>
-                <option value="button">Button (opens new tab)</option>
+                <option value="native">Book on my page (recommended)</option>
+                <option value="embed">Boox page inside a frame</option>
+                <option value="button">Button (opens Boox)</option>
               </select>
             </label>
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
@@ -1310,7 +1311,35 @@ function SectionEditorFields({
               </select>
             </label>
           </div>
-          {p.mode === "embed" ? (
+          {p.mode === "native" ? (
+            <>
+              <label className="block text-xs uppercase tracking-widest text-ivory-mute">
+                Heading
+                <input
+                  className={INPUT_CLASS_NAME}
+                  value={p.heading ?? ""}
+                  placeholder="Book an appointment"
+                  maxLength={80}
+                  onChange={(event) => onChange({ ...section, props: { ...p, heading: event.target.value || undefined } })}
+                />
+              </label>
+              <p className="text-xs text-ivory-mute">
+                Visitors pick a service, a time and pay the deposit without leaving your page. Services, hours and deposit come from your Boox account, and bookings land in your Boox calendar.
+              </p>
+              {p.samples ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-gold/30 bg-gold/5 p-3 text-xs text-ivory-mute" data-testid={`booking-samples-${section.id}`}>
+                  <span>The preview shows example services from the template. Visitors see your real Boox services.</span>
+                  <button
+                    type="button"
+                    className="rounded-pill border border-gold/40 px-3 py-1 text-gold hover:bg-gold/10"
+                    onClick={() => onChange({ ...section, props: { ...p, samples: undefined } })}
+                  >
+                    Remove examples
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : p.mode === "embed" ? (
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
               Initial height (px)
               <input
@@ -1911,7 +1940,7 @@ export default function EditorClient({
       case "embed": nextSection = { ...base, type, props: { html: "<p>Embed</p>", height: 300, autoHeight: false, allowDomains: [] } }; break;
         case "gallery": nextSection = { ...base, type, props: { images: [{ src: "https://placehold.co/600", alt: "" }], layout: "grid", lightbox: true, carouselFullWidth: false, filters: [], showCategoryStories: false } }; break;
       case "store": nextSection = { ...base, type, props: { title: "Shop", productIds: [], layout: "grid", showPrice: true, buttonLabel: "Buy now" } }; break;
-      case "booking": nextSection = { ...base, type, props: { provider: "boox", ownerSlug: username, mode: "embed", theme: "onyx", height: 820, ctaLabel: "Book now" } }; break;
+      case "booking": nextSection = { ...base, type, props: { provider: "boox", ownerSlug: username, mode: "native", theme: "onyx", height: 820, ctaLabel: "Book now" } }; break;
     }
 
     pushHistory();

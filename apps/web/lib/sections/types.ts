@@ -309,10 +309,22 @@ const Booking = Base.extend({
   props: z.object({
     provider: z.literal("boox").default("boox"),
     ownerSlug: z.string().min(1).max(64),
-    mode: z.enum(["embed", "button"]).default("embed"),
+    // native = VoidCard's own booking widget that books straight into Boox.
+    mode: z.enum(["native", "embed", "button"]).default("native"),
     theme: z.enum(["onyx", "light"]).default("onyx"),
     height: z.number().int().positive().max(4000).default(820),
     ctaLabel: z.string().max(40).default("Book now"),
+    heading: z.string().max(80).optional(),
+    // Example services for showcase templates / previews only (never booked).
+    samples: z.object({
+      services: z.array(z.object({
+        name: z.string().max(80),
+        description: z.string().max(200).optional(),
+        priceCents: z.number().int().min(0).max(10_000_000),
+        durationMinutes: z.number().int().min(0).max(1440),
+      })).max(8),
+      depositCents: z.number().int().min(0).max(1_000_000).default(2500),
+    }).optional(),
   }),
 });
 

@@ -187,7 +187,7 @@ export function defaultTileSize(section: Section, rowHeight = DEFAULT_DESKTOP_SE
     case "tip": return { w: 6, h: rows(200) };
     case "store": return { w: 12, h: rows(420) };
     // Button mode is a single call-to-action; only the inline calendar needs the height.
-    case "booking": return section.props.mode === "button" ? { w: 12, h: rows(72) } : { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
+    case "booking": return section.props.mode === "button" ? { w: 12, h: rows(72) } : section.props.mode === "native" ? { w: 12, h: rows(440) } : { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
     case "stats": return { w: 6, h: rows(110) };
     case "testimonial": return { w: 4, h: rows(180) };
     case "feature": return { w: 4, h: rows(160) };

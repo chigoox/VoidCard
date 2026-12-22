@@ -38,4 +38,5 @@ export const rateLimits = {
   cspReport: makeLimiter("csp_report", 100, "1 m"),
   passwordReset: makeLimiter("password_reset", 5, "1 h"),
   aiGenerate: makeLimiter("ai_generate", 8, "1 m"),
+  bookingCheckout: makeLimiter("booking_checkout", 6, "10 m"),
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { BookingNativeClient } from "./BookingNativeClient";
 
 const BOOX_ORIGINS = [
   "https://boox.ed5enterprise.com",
@@ -24,13 +25,17 @@ export function BookingSectionClient({
   ctaLabel,
   mode,
   style,
+  heading,
+  samples,
 }: {
   ownerSlug: string;
   height: number;
   theme: "onyx" | "light";
   ctaLabel: string;
-  mode: "embed" | "button";
+  mode: "native" | "embed" | "button";
   style: CSSProperties;
+  heading?: string;
+  samples?: React.ComponentProps<typeof BookingNativeClient>["samples"];
 }) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const [measured, setMeasured] = useState<number | null>(null);
@@ -54,6 +59,18 @@ export function BookingSectionClient({
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [mode]);
+
+  if (mode === "native") {
+    return (
+      <BookingNativeClient
+        ownerSlug={ownerSlug}
+        heading={heading}
+        ctaLabel={ctaLabel}
+        externalUrl={externalUrl}
+        samples={samples}
+      />
+    );
+  }
 
   if (mode === "button") {
     return (

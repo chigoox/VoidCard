@@ -1,0 +1,44 @@
+import { getBooxBaseUrl } from "./sso";
+
+/** Boox owner usernames: same charset boox accepts in its public booking API. */
+export const BOOX_SLUG_RE = /^[A-Za-z0-9._-]{1,64}$/;
+
+export type BooxService = {
+  id: string;
+  name: string;
+  description: string;
+  priceCents: number;
+  durationMinutes: number;
+  category: string;
+  isAddon: boolean;
+  image: string | null;
+};
+
+export type BooxBookingProfile = {
+  owner: { userName: string; name: string; heading: string; logo: string | null };
+  services: BooxService[];
+  addons: BooxService[];
+  depositCents: number;
+  currency: string;
+  intervalMinutes: number;
+  rules: { minNoticeHours: number; maxDaysAhead: number; cancelWindowHours: number };
+  openDays: string[];
+  terms: { title: string; body: string }[];
+  acceptsBookings: boolean;
+};
+
+/** Server-side fetch to boox's public booking API with a hard timeout. */
+export async function booxFetch(path: string, init?: RequestInit & { timeoutMs?: number }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), init?.timeoutMs ?? 8000);
+  try {
+    return await fetch(`${getBooxBaseUrl()}/api/public/booking${path}`, {
+      ...init,
+      signal: controller.signal,
+      cache: "no-store",
+      headers: { "Content-Type": "application/json", "x-ed5-client": "vcard", ...(init?.headers ?? {}) },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
