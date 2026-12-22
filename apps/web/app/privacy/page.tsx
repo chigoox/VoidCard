@@ -52,7 +52,7 @@ export default function PrivacyPage() {
           </Section>
           <Section title="Your rights">
             Export your data any time from{" "}
-            <a href="/account/privacy" className="text-ink-700 hover:underline">Account → Privacy &amp; data</a>.
+            <a href="/account/privacy" className="text-ink-700 underline underline-offset-2">Account → Privacy &amp; data</a>.
             Delete your account and we will purge personal data within 30 days, keeping only what we must retain for
             legal/financial reasons.
           </Section>

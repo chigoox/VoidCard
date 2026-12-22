@@ -31,7 +31,7 @@ export default function PressPage() {
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-500">
           Writing about VoidCard? Everything you need is on this page. Need something else?{" "}
-          <Link href="/contact" className="text-ink-700 hover:underline">Ask us</Link>.
+          <Link href="/contact" className="text-ink-700 underline underline-offset-2">Ask us</Link>.
         </p>
       </section>
 
@@ -75,12 +75,12 @@ export default function PressPage() {
           <h2 className="font-display text-2xl">Contact</h2>
           <p className="mt-3 text-ink-500">
             Press inquiries:{" "}
-            <a href="mailto:press@vcard.ed5enterprise.com" className="text-ink-700 hover:underline">
+            <a href="mailto:press@vcard.ed5enterprise.com" className="text-ink-700 underline underline-offset-2">
               press@vcard.ed5enterprise.com
             </a>
             <br />
             General contact:{" "}
-            <Link href="/contact" className="text-ink-700 hover:underline">/contact</Link>
+            <Link href="/contact" className="text-ink-700 underline underline-offset-2">/contact</Link>
           </p>
         </div>
       </section>

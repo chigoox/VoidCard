@@ -148,10 +148,10 @@ export default function WhyVoidCardPage() {
         <p className="mt-2 text-sm text-ink-400">
           Pricing and features verified May 2026. We&rsquo;ll update this table whenever they
           change — or call us out at{" "}
-          <Link href="/contact" className="text-ink-700 hover:underline">/contact</Link>.
+          <Link href="/contact" className="text-ink-700 underline underline-offset-2">/contact</Link>.
         </p>
 
-        <div className="mt-6 overflow-x-auto rounded-card border border-paper-200">
+        <div className="mt-6 overflow-x-auto rounded-card border border-paper-200" tabIndex={0} role="region" aria-label="Comparison table">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-paper-50/60 text-xs uppercase tracking-wider text-ink-400">
               <tr>

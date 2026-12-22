@@ -62,7 +62,7 @@ export default function RoadmapPage() {
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-500">
           We ship in public. If something slips, we update this page and say why on the{" "}
-          <Link href="/changelog" className="text-ink-700 hover:underline">changelog</Link>.
+          <Link href="/changelog" className="text-ink-700 underline underline-offset-2">changelog</Link>.
         </p>
       </section>
 
@@ -75,7 +75,7 @@ export default function RoadmapPage() {
       <section className="mx-auto max-w-3xl px-6 pb-24 text-center">
         <p className="text-sm text-ink-500">
           Want something on this list? Tell us at{" "}
-          <Link href="/contact" className="text-ink-700 hover:underline">/contact</Link>.
+          <Link href="/contact" className="text-ink-700 underline underline-offset-2">/contact</Link>.
         </p>
       </section>
 
