@@ -31,6 +31,7 @@ import { TileWrap } from "@/components/sections/ProfileStack";
 import { DesignFx } from "@/components/sections/DesignFx";
 import { isLightTheme, readThemeSwitch, writeThemeSwitch, type ThemeSwitchSettings } from "@/lib/editor/themeSwitch";
 import { EditorWorkspace } from "./workspace/EditorWorkspace";
+import { BooxConnectionStatus } from "./BooxConnectionStatus";
 import type { WorkspaceChange } from "./workspace/grid";
 
 const StyleStudioPanel = dynamic(() => import("./StyleStudioPanel"), {
@@ -1286,6 +1287,7 @@ function SectionEditorFields({
               data-testid={`booking-slug-${section.id}`}
             />
           </label>
+          <BooxConnectionStatus slug={p.ownerSlug} />
           <div className="grid grid-cols-2 gap-2">
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
               Mode
