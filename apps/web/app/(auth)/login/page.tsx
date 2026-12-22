@@ -223,7 +223,7 @@ function LoginPageContent() {
           Continue with Google
         </button>
         <p className="mt-3 text-center text-xs leading-5 text-ivory-mute">
-          Use Google if you want the fastest path back to your dashboard and paired cards.
+          Signed up with Google? Use the same button to sign back in.
         </p>
       </div>
 
@@ -235,12 +235,12 @@ function LoginPageContent() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-card border border-onyx-800 bg-onyx-900/40 p-4">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Profiles</p>
-          <p className="mt-2 text-sm text-ivory-dim">Resume onboarding if you left mid-build, otherwise land straight in your dashboard.</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Pick up where you left off</p>
+          <p className="mt-2 text-sm text-ivory-dim">Didn&apos;t finish setting up? We&apos;ll take you right back to it.</p>
         </div>
         <div className="rounded-card border border-onyx-800 bg-onyx-900/40 p-4">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Pairing</p>
-          <p className="mt-2 text-sm text-ivory-dim">Your paired cards, wallet pass, and lead capture stay tied to the same account.</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Your cards stay linked</p>
+          <p className="mt-2 text-sm text-ivory-dim">Every card you&apos;ve handed out keeps opening your latest page.</p>
         </div>
       </div>
     </AuthShell>
