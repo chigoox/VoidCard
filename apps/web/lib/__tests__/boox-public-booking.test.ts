@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { BOOX_SLUG_RE, toSiteReturnUrl } from "@/lib/boox/publicBooking";
+import { Section as SectionSchema } from "@/lib/sections/types";
+
+const SITE = "https://vcard.ed5enterprise.com";
+
+describe("toSiteReturnUrl", () => {
+  it("keeps VoidCard URLs as they are", () => {
+    expect(toSiteReturnUrl(`${SITE}/u/maya?x=1`, SITE)).toBe(`${SITE}/u/maya?x=1`);
+  });
+
+  it("routes custom-domain pages through the return bounce", () => {
+    const out = new URL(toSiteReturnUrl("https://maya.studio/", SITE));
+    expect(out.origin).toBe(SITE);
+    expect(out.pathname).toBe("/api/public/booking/return");
+    expect(out.searchParams.get("to")).toBe("https://maya.studio/");
+  });
+});
+
+describe("BOOX_SLUG_RE", () => {
+  it("accepts Boox usernames and rejects paths", () => {
+    expect(BOOX_SLUG_RE.test("gloss.hair_studio-1")).toBe(true);
+    expect(BOOX_SLUG_RE.test("../admin")).toBe(false);
+    expect(BOOX_SLUG_RE.test("a b")).toBe(false);
+    expect(BOOX_SLUG_RE.test("")).toBe(false);
+  });
+});
+
+describe("booking section schema", () => {
+  const base = { id: "3f1c2a4e-8b5d-4c6f-9a7e-1d2b3c4d5e6f", type: "booking", visible: true };
+
+  it("defaults new booking sections to the native widget", () => {
+    const parsed = SectionSchema.parse({ ...base, props: { ownerSlug: "gloss" } });
+    expect(parsed.type === "booking" && parsed.props.mode).toBe("native");
+  });
+
+  it("keeps existing embed/button sections working", () => {
+    for (const mode of ["embed", "button"] as const) {
+      const parsed = SectionSchema.parse({ ...base, props: { ownerSlug: "gloss", mode } });
+      expect(parsed.type === "booking" && parsed.props.mode).toBe(mode);
+    }
+  });
+
+  it("accepts example services for showcase pages", () => {
+    const parsed = SectionSchema.parse({
+      ...base,
+      props: { ownerSlug: "gloss", samples: { services: [{ name: "Silk press", priceCents: 8500, durationMinutes: 90 }] } },
+    });
+    expect(parsed.type === "booking" && parsed.props.samples?.depositCents).toBe(2500);
+  });
+});

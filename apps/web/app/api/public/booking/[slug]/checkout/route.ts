@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { BOOX_SLUG_RE, booxFetch } from "@/lib/boox/publicBooking";
+import { BOOX_SLUG_RE, booxFetch, toSiteReturnUrl } from "@/lib/boox/publicBooking";
 import { rateLimits } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/seo";
 
@@ -20,20 +20,6 @@ const Body = z.object({
   }),
   returnUrl: z.string().url().max(500),
 });
-
-/**
- * Boox only sends customers back to VoidCard's own origin, so pages served on
- * a custom domain return through /api/public/booking/return, which bounces
- * the customer back to their original page after checking the domain.
- */
-function toSiteReturnUrl(raw: string) {
-  const site = new URL(SITE_URL);
-  const target = new URL(raw);
-  if (target.origin === site.origin) return target.toString();
-  const bounce = new URL("/api/public/booking/return", site);
-  bounce.searchParams.set("to", target.toString());
-  return bounce.toString();
-}
 
 /** POST /api/public/booking/{booxUsername}/checkout — starts a Boox deposit checkout for the chosen slot. */
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -61,7 +47,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
   let returnUrl: string;
   try {
-    returnUrl = toSiteReturnUrl(parsed.data.returnUrl);
+    returnUrl = toSiteReturnUrl(parsed.data.returnUrl, SITE_URL);
   } catch {
     return NextResponse.json({ error: "bad_return_url" }, { status: 400 });
   }

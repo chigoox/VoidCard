@@ -42,3 +42,17 @@ export async function booxFetch(path: string, init?: RequestInit & { timeoutMs?:
     clearTimeout(timer);
   }
 }
+
+/**
+ * Boox only sends customers back to VoidCard's own origin, so a page served on
+ * a custom domain returns through /api/public/booking/return?to=…, which
+ * bounces the customer back after checking the domain.
+ */
+export function toSiteReturnUrl(raw: string, siteUrl: string) {
+  const site = new URL(siteUrl);
+  const target = new URL(raw);
+  if (target.origin === site.origin) return target.toString();
+  const bounce = new URL("/api/public/booking/return", site);
+  bounce.searchParams.set("to", target.toString());
+  return bounce.toString();
+}
