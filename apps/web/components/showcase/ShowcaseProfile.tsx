@@ -78,5 +78,9 @@ export function showcaseCover(template: ShowcaseTemplate) {
     if (section.type === "video" && section.props.poster) return { image: section.props.poster, video: section.props.src, tagline, accent };
     if (section.type === "image") return { image: section.props.src, video: undefined, tagline, accent };
   }
+  // Link-in-bio pages without a cover: use the profile photo.
+  if (header?.type === "header" && header.props.avatarUrl) {
+    return { image: header.props.avatarUrl, video: undefined, tagline, accent };
+  }
   return { image: undefined, video: undefined, tagline, accent };
 }
