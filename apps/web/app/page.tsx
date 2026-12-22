@@ -28,9 +28,9 @@ import { buildMetadata } from "@/lib/seo";
 import { jsonLdScript, faqPage } from "@/lib/jsonld";
 
 export const metadata = buildMetadata({
-  title: "VoidCard — NFC business cards + a free page that books, sells and saves your contact",
+  title: "VoidCard — tap cards + a free page that books and sells",
   description:
-    "For stylists, barbers, nail techs, boutiques, artists and local pros. One tap of your card opens a free page where clients book, buy, tip and save your contact. 0% platform fee on sales.",
+    "For stylists, barbers, nail techs, boutiques and local pros. One tap opens your free page: clients book, buy, tip and save your contact. 0% fee on sales.",
   path: "/",
 });
 
