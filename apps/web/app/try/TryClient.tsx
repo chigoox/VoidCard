@@ -365,12 +365,12 @@ export default function TryClient() {
       <div className="relative mx-auto max-w-7xl px-6 py-10 md:py-12">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs uppercase tracking-[0.28em] text-gold/80">Sandbox</p>
+            <p className="text-xs uppercase tracking-[0.28em] text-gold/80">No account needed</p>
             <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
               Try the editor
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-ivory-dim md:text-base">
-              Same editor shell, same live profile renderer, no sign-in required. This draft stays in local storage until you create an account.
+              Build your page right now and watch it update as you type. Your draft is saved on this device — sign up when you like it to keep it and get your link.
             </p>
           </div>
 
@@ -393,25 +393,25 @@ export default function TryClient() {
             <div>
               <p className="text-sm font-medium text-ivory">Draft saved in this browser</p>
               <p className="text-xs text-ivory-dim">
-                {restoredFromStorage ? "Restored your last sandbox session." : "Start here, then claim it when you sign up."}
+                {restoredFromStorage ? "Welcome back — your draft is right where you left it." : "Nothing is public until you sign up and publish."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={copyPreviewUrl}>
                 <Copy className="size-4" aria-hidden />
-                <span>{copied ? "Copied" : "Copy preview URL"}</span>
+                <span>{copied ? "Link copied" : "Copy preview link"}</span>
               </button>
               <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={resetDemo} disabled={pending}>
                 <RotateCcw className="size-4" aria-hidden />
-                <span>{pending ? "Resetting..." : "Reset demo"}</span>
+                <span>{pending ? "Starting over…" : "Start over"}</span>
               </button>
             </div>
           </div>
 
-          <div className="card flex items-center gap-2 px-4 py-3 text-xs text-ivory-dim">
+          <Link href="/examples" className="card flex items-center gap-2 px-4 py-3 text-xs text-ivory-dim transition hover:border-gold/40 hover:text-ivory">
             <Sparkles className="size-4 text-gold" aria-hidden />
-            Public sandbox backed by local storage.
-          </div>
+            Or start from a finished design →
+          </Link>
         </div>
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2 md:gap-6">
@@ -502,7 +502,7 @@ export default function TryClient() {
                     <p className="text-xs uppercase tracking-widest text-ivory-mute">
                       Sections <span className="ml-1 text-ivory-dim/70 normal-case tracking-normal">· {sections.length}</span>
                     </p>
-                    <p className="mt-1 text-sm text-ivory-dim">Build the same way the signed-in editor does: sections first, preview beside it.</p>
+                    <p className="mt-1 text-sm text-ivory-dim">Add, reorder and edit blocks — the preview updates as you type.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button

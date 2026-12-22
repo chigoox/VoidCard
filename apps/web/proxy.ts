@@ -76,6 +76,19 @@ function isOnboardingGated(pathname: string) {
   return ONBOARDING_GATED_ROUTES.some((re) => re.test(pathname));
 }
 
+// Every top-level route that exists in app/. Anything else is an unknown URL:
+// let Next render the 404 page instead of bouncing visitors to /login.
+const KNOWN_ROOTS = new Set([
+  "account", "cards", "contacts", "dashboard", "edit", "fonts", "insights", "links", "onboarding",
+  "orders", "profiles", "settings", "share", "team", "variants", "admin", "api", "actions", "auth",
+  "billing", "c", "embed", "exchange", "s", "u", "discover", "docs", "legal",
+]);
+
+function isUnknownRoute(pathname: string) {
+  const root = pathname.split("/")[1] ?? "";
+  return root !== "" && !root.includes(".") && !KNOWN_ROOTS.has(root) && !isPublic(pathname);
+}
+
 function isPublic(pathname: string) {
   return PUBLIC_ROUTES.some((re) => re.test(pathname));
 }
@@ -245,7 +258,7 @@ export async function proxy(req: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user && !isPublic(pathname)) {
+  if (!user && !isPublic(pathname) && !isUnknownRoute(pathname)) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     // Preserve search params (e.g. cardId from NFC tap) so they survive the login round-trip.
