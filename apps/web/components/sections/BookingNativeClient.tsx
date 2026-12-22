@@ -115,13 +115,21 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
   const [notice, setNotice] = useState<"booked" | "cancelled" | "sample" | null>(null);
   const timesRef = useRef<HTMLDivElement | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
 
   // Coming back from Stripe.
   useEffect(() => {
     if (isSample || typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("booked") === "1") setNotice("booked");
-    else if (params.get("booking") === "cancelled") setNotice("cancelled");
+    const next = params.get("booked") === "1" ? "booked" : params.get("booking") === "cancelled" ? "cancelled" : null;
+    if (!next) return;
+    setNotice(next);
+    // Show the result where the customer left off, then tidy the URL so a
+    // refresh or a shared link doesn't repeat the confirmation.
+    window.setTimeout(() => rootRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    for (const k of ["booked", "appt", "booking"]) params.delete(k);
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
   }, [isSample]);
 
   useEffect(() => {
@@ -239,6 +247,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
 
   const shell = (children: React.ReactNode) => (
     <section
+      ref={rootRef}
       data-vc-booking
       data-section-type="booking"
       className="relative overflow-hidden rounded-[28px] border px-4 py-5 sm:px-6 sm:py-6"
