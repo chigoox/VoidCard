@@ -150,7 +150,7 @@ export default async function ShopPage() {
       <section className="mx-auto max-w-3xl px-6 pb-24 text-center text-sm text-ink-400">
         <p>
           Need 25+ cards or co-branded packaging?{" "}
-          <Link href="/contact" className="text-ink-700 hover:underline">Talk to us</Link>.
+          <Link href="/contact" className="text-ink-700 underline underline-offset-2">Talk to us</Link>.
         </p>
       </section>
 

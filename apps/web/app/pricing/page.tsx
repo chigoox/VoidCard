@@ -203,7 +203,7 @@ export default function PricingPage() {
           </p>
         </div>
 
-        <div className="mt-8 overflow-x-auto rounded-card border border-paper-200 bg-white">
+        <div className="mt-8 overflow-x-auto rounded-card border border-paper-200 bg-white" tabIndex={0} role="region" aria-label="Plan comparison table">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-paper-50 text-ink">
               <tr className="border-b border-paper-200">

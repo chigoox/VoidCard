@@ -146,7 +146,8 @@ function LoginPageContent() {
         <button
           type="button"
           data-testid="login-mode-password"
-          className={`rounded-pill px-4 py-2 text-sm transition ${mode === "password" ? "bg-gold text-onyx-950" : "text-ivory-mute hover:text-ivory"}`}
+          className={`rounded-pill px-4 py-2 text-sm font-medium transition ${mode === "password" ? "" : "text-ivory-mute hover:text-ivory"}`}
+          style={mode === "password" ? { background: "#0A0A0A", color: "#FFFFFF" } : undefined}
           onClick={() => {
             setMode("password");
             setMsg(null);
@@ -157,7 +158,8 @@ function LoginPageContent() {
         <button
           type="button"
           data-testid="login-mode-magic"
-          className={`rounded-pill px-4 py-2 text-sm transition ${mode === "magic" ? "bg-gold text-onyx-950" : "text-ivory-mute hover:text-ivory"}`}
+          className={`rounded-pill px-4 py-2 text-sm font-medium transition ${mode === "magic" ? "" : "text-ivory-mute hover:text-ivory"}`}
+          style={mode === "magic" ? { background: "#0A0A0A", color: "#FFFFFF" } : undefined}
           onClick={() => {
             setMode("magic");
             setMsg(null);

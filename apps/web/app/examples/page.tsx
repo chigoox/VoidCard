@@ -6,6 +6,7 @@ import { AmbientVideo } from "@/components/sections/AmbientVideo";
 import { showcaseCover } from "@/components/showcase/ShowcaseProfile";
 import { SHOWCASE_TEMPLATES } from "@/lib/editor/showcaseTemplates";
 import { buildMetadata } from "@/lib/seo";
+import { inkOn } from "@/lib/color/ink";
 
 export const metadata = buildMetadata({
   title: "Example pages",
@@ -59,8 +60,8 @@ export default function ExamplesPage() {
               </Link>
               <Link
                 href={`/edit?template=${template.id}`}
-                className="flex-1 rounded-full px-4 py-2.5 text-center text-sm font-semibold text-black transition hover:brightness-110"
-                style={{ background: accent }}
+                className="flex-1 rounded-full px-4 py-2.5 text-center text-sm font-semibold transition hover:brightness-110"
+                style={{ background: accent, color: inkOn(accent) }}
                 data-testid={`use-template-${template.id}`}
               >
                 Use this design

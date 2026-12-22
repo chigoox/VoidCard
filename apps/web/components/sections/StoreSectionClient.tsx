@@ -422,15 +422,9 @@ function ProductCard({
       <div
         ref={productRef}
         data-vc-product={product.id}
-        role="button"
-        tabIndex={0}
+        // Mouse/touch convenience only: keyboard and screen-reader users use the
+        // "Details" button inside (a role=button wrapper can't contain buttons).
         onClick={openDetails}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openDetails();
-          }
-        }}
         className={
           layout === "list"
             ? "group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[28px] border transition duration-300 hover:-translate-y-1 sm:grid sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]"
@@ -444,7 +438,6 @@ function ProductCard({
           boxShadow:
             "0 1px 0 rgba(255,255,255,0.05) inset, 0 28px 56px -38px rgba(0,0,0,0.96), 0 0 0 1px color-mix(in srgb, var(--vc-accent, #d4af37) 8%, transparent)",
         }}
-        aria-label={`View ${product.name} details`}
       >
         <div
           className={
@@ -487,9 +480,19 @@ function ProductCard({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5">
           <div className="min-w-0 space-y-2">
-            <p className="line-clamp-2 break-words font-display text-[clamp(1.9rem,5vw,2.35rem)] leading-[0.96] tracking-[-0.03em]">
-              {product.name}
-            </p>
+            <h3 className="line-clamp-2 break-words font-display text-[clamp(1.9rem,5vw,2.35rem)] leading-[0.96] tracking-[-0.03em]">
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  openDetails();
+                }}
+                className="text-left focus-visible:underline focus-visible:outline-none"
+                aria-label={`${product.name} — view details`}
+              >
+                {product.name}
+              </button>
+            </h3>
             {showPrice ? (
               <p className="font-mono text-[1.9rem] font-semibold tracking-[-0.03em]" style={{ color: "var(--vc-accent, #d4af37)" }}>
                 {fmtMoney(displayPriceCents, product.currency)}

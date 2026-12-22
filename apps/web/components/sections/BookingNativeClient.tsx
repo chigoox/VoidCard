@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarCheck, Check, ChevronLeft, ChevronRight, Clock, Loader2 } from "lucide-react";
 import type { BooxBookingProfile, BooxService } from "@/lib/boox/publicBooking";
+import { useInkOnAccent } from "@/lib/color/inkOn";
 
 type Samples = {
   services: { name: string; description?: string; priceCents: number; durationMinutes: number }[];
@@ -116,6 +117,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
   const timesRef = useRef<HTMLDivElement | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLElement | null>(null);
+  const onAccent = useInkOnAccent(rootRef);
 
   // Coming back from Stripe.
   useEffect(() => {
@@ -301,7 +303,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
     return shell(
       <div className="space-y-3 py-4 text-center" role="status">
         <div className="mx-auto flex size-14 items-center justify-center rounded-full" style={{ background: ACCENT }}>
-          <Check className="size-7" style={{ color: "var(--vc-bg, #0a0a0a)" }} aria-hidden />
+          <Check className="size-7" style={{ color: onAccent }} aria-hidden />
         </div>
         <h3 className="font-display text-3xl" style={{ color: "var(--vc-fg, #f4eee2)" }}>You&apos;re booked</h3>
         <p className="mx-auto max-w-sm text-sm" style={{ color: MUTE }}>
@@ -326,7 +328,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
           target="_blank"
           rel="noopener noreferrer"
           className="flex w-full items-center justify-center rounded-full px-4 py-3 text-sm font-semibold"
-          style={{ background: ACCENT, color: "var(--vc-bg, #0a0a0a)" }}
+          style={{ background: ACCENT, color: onAccent }}
         >
           Open booking page
         </a>
@@ -365,7 +367,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
     <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em]" style={{ color: done ? ACCENT : MUTE }}>
       <span
         className="inline-flex size-5 items-center justify-center rounded-full text-[10px]"
-        style={{ background: done ? ACCENT : "rgba(255,255,255,0.08)", color: done ? "var(--vc-bg, #0a0a0a)" : MUTE }}
+        style={{ background: done ? ACCENT : "rgba(255,255,255,0.08)", color: done ? onAccent : MUTE }}
       >
         {done ? <Check className="size-3" aria-hidden /> : n}
       </span>
@@ -511,14 +513,14 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                   style={{
                     borderColor: active ? ACCENT : SURFACE_BORDER,
                     background: active ? ACCENT : "rgba(255,255,255,0.025)",
-                    color: active ? "var(--vc-bg, #0a0a0a)" : "var(--vc-fg, #f4eee2)",
+                    color: active ? onAccent : "var(--vc-fg, #f4eee2)",
                   }}
                 >
                   <span className="text-[10px] uppercase tracking-wider" style={{ opacity: 0.75 }}>
                     {d.toLocaleDateString(undefined, { weekday: "short" })}
                   </span>
                   <span className="text-lg font-semibold leading-tight">{d.getDate()}</span>
-                  <span className="mt-0.5 size-1 rounded-full" style={{ background: count > 0 ? (active ? "var(--vc-bg, #0a0a0a)" : ACCENT) : "transparent" }} />
+                  <span className="mt-0.5 size-1 rounded-full" style={{ background: count > 0 ? (active ? onAccent : ACCENT) : "transparent" }} />
                 </button>
               );
             })}
@@ -545,7 +547,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                     style={{
                       borderColor: active ? ACCENT : SURFACE_BORDER,
                       background: active ? ACCENT : "transparent",
-                      color: active ? "var(--vc-bg, #0a0a0a)" : "var(--vc-fg, #f4eee2)",
+                      color: active ? onAccent : "var(--vc-fg, #f4eee2)",
                     }}
                     data-testid="booking-time"
                   >
@@ -634,7 +636,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
             disabled={!detailsValid || submitting}
             onClick={() => void submit()}
             className="flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold transition disabled:opacity-40"
-            style={{ background: ACCENT, color: "var(--vc-bg, #0a0a0a)" }}
+            style={{ background: ACCENT, color: onAccent }}
             data-testid="booking-submit"
           >
             {submitting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
