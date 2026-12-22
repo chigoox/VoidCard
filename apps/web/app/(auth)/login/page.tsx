@@ -28,9 +28,9 @@ function buildCallbackPath(nextPath: string | null) {
 function LoginPageFallback() {
   return (
     <AuthShell
-      eyebrow="Return to your stack"
+      eyebrow="Sign in"
       title="Welcome back"
-      description="Use password, magic link, or Google. The callback route finishes the profile lookup, onboarding resume, and destination redirect for you."
+      description="Sign in with your password, an email link, or Google."
       footer={
         <p className="text-center text-sm text-ivory-mute">
           New here? <Link className="text-gold hover:underline" href="/signup">Create an account</Link>
@@ -75,10 +75,10 @@ function LoginPageContent() {
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) setMsg({ kind: "ok", text: "Check your inbox for the magic link." });
-        else if (res.status === 429) setMsg({ kind: "err", text: "Too many requests. Slow down." });
+        else if (res.status === 429) setMsg({ kind: "err", text: "Too many tries. Please wait a minute and try again." });
         else setMsg({ kind: "err", text: data?.error ?? "Something went wrong." });
       } catch {
-        setMsg({ kind: "err", text: "Network error." });
+        setMsg({ kind: "err", text: "Couldn't connect. Check your internet and try again." });
       }
     });
   }
@@ -96,7 +96,7 @@ function LoginPageContent() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           if (res.status === 429) {
-            setMsg({ kind: "err", text: "Too many requests. Slow down." });
+            setMsg({ kind: "err", text: "Too many tries. Please wait a minute and try again." });
           } else {
             setMsg({ kind: "err", text: data?.error ?? "Something went wrong." });
           }
@@ -104,7 +104,7 @@ function LoginPageContent() {
         }
         window.location.assign(typeof data?.redirectTo === "string" ? data.redirectTo : buildCallbackPath(nextPath));
       } catch {
-        setMsg({ kind: "err", text: "Network error." });
+        setMsg({ kind: "err", text: "Couldn't connect. Check your internet and try again." });
         return;
       }
     });
@@ -133,9 +133,9 @@ function LoginPageContent() {
 
   return (
     <AuthShell
-      eyebrow="Return to your stack"
+      eyebrow="Sign in"
       title="Welcome back"
-      description="Use password, magic link, or Google. The callback route finishes the profile lookup, onboarding resume, and destination redirect for you."
+      description="Sign in with your password, an email link, or Google."
       footer={
         <p className="text-center text-sm text-ivory-mute">
           New here? <Link className="text-gold hover:underline" href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}>Create an account</Link>

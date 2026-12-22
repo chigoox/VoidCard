@@ -49,7 +49,7 @@ const HOME_FAQ = [
   },
   {
     q: "How does booking work?",
-    a: "Add a booking section and connect your Boox account. Clients pick a service and a time right from your page instead of messaging you.",
+    a: "Add a booking section and connect your Boox account. Clients pick a service and a time, then pay your deposit right on your page — no new tab, no app. The appointment lands straight in your Boox calendar with confirmation and reminder emails.",
   },
   {
     q: "Do my clients need an app?",
