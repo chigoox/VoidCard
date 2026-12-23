@@ -330,7 +330,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
         <h3 className="font-display text-[clamp(1.8rem,6vw,2.6rem)] leading-[0.95] tracking-[-0.03em]" style={{ color: "var(--vc-fg, #f4eee2)" }}>
           {heading || ctaLabel || "Book an appointment"}
         </h3>
-        {profile && profile.depositCents > 0 ? (
+        {profile && profile.depositCents > 0 && profile.acceptsBookings && profile.services.length > 0 ? (
           <p className="text-xs" style={{ color: MUTE }}>
             {money(profile.depositCents)} deposit holds your spot · free cancellation up to {profile.rules.cancelWindowHours}h before
           </p>
@@ -404,7 +404,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
       <>
         {title}
         <p className="text-sm" style={{ color: MUTE }}>
-          {loadError === "not_found" ? "This booking page isn't set up yet." : "Online booking is loading slowly right now."}
+          {loadError === "not_found" ? "This booking page isn't set up yet." : "Online booking isn't available right now — you can still book on our booking page."}
         </p>
         <a
           href={externalUrl}
