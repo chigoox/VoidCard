@@ -49,3 +49,16 @@ describe("booking section schema", () => {
     expect(parsed.type === "booking" && parsed.props.samples?.depositCents).toBe(2500);
   });
 });
+
+describe("dashboard booking helpers", async () => {
+  const { formatBooxDate, hasBookingSection } = await import("@/lib/boox/format");
+  it("formats boox wall-clock dates", () => {
+    expect(formatBooxDate("03-15-27 02:30 pm")).toBe("Mon, Mar 15 · 2:30 PM");
+    expect(formatBooxDate("12-01-26 09:00 am")).toBe("Tue, Dec 1 · 9:00 AM");
+    expect(formatBooxDate("not a date")).toBe("not a date");
+  });
+  it("detects a booking section in live or draft sections", () => {
+    expect(hasBookingSection([{ type: "link" }], [{ type: "booking" }])).toBe(true);
+    expect(hasBookingSection([{ type: "link" }], null)).toBe(false);
+  });
+});

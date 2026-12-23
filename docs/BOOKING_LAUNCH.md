@@ -49,6 +49,9 @@ the default mode for new sections). Both repos need their branch
 7. Cancel via the email's manage link → VoidCard Insights shows a Boox cancellation.
 
 ## Behaviour to know
+- The VoidCard dashboard shows the next 5 Boox appointments when the page has a
+  booking section (looked up by the signed-in user's id, which equals the Boox uid
+  for owners who joined via VoidCard; others see "isn't linked yet").
 - A business needs Stripe Connect and a deposit ≥ $0.50 in Boox; otherwise the
   section shows a link to their Boox page instead of the form.
 - Times are wall-clock in the customer's time zone, same as Boox's own page.
