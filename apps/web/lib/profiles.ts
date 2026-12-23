@@ -487,8 +487,10 @@ export async function loadPrimaryProfile(userId: string): Promise<ManagedProfile
     return mapSharedProfileWithCompanion(shared, owner, companion);
   }
 
-  const sb = await createClient();
-  const { data, error } = await sb
+  // Some callers have no signed-in owner (API keys, webhooks, wallet passes, contact exchange links),
+  // and the public can't read this table (migration 0054).
+  const client = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : await createClient();
+  const { data, error } = await client
     .from("vcard_profile_ext")
     .select(PRIMARY_PROFILE_SELECT)
     .eq("user_id", userId)

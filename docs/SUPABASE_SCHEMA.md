@@ -66,7 +66,8 @@ All runs UTC. `pg_cron` extension required.
 
 ## RLS guarantees (cross-cutting)
 
-- `vcard_profile_ext`: owner full RW; public SELECT requires `published = true AND deleted_at IS NULL`.
+- `vcard_profile_ext`, `vcard_profiles`, `vcard_ab_variants`: owner full RW; no public SELECT (0054). Pages read
+  published cards with the service role, so a card's password and drafts never reach a visitor's browser.
 - `vcard_taps`, `vcard_csp_reports`, `vcard_stripe_events`, `vcard_email_outbox`,
   `vcard_nfc_jti`: writes via service-role only.
 - `vcard_audit_log`: admin SELECT all; user SELECT only rows targeting them.

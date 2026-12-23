@@ -1,7 +1,6 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
 import { usesSharedProfilesAsPrimary } from "@/lib/profiles";
 import { Sections, type SectionType } from "@/lib/sections/types";
 
@@ -26,6 +25,7 @@ type DiscoverRow = {
   verified: boolean | null;
   updated_at: string | null;
   sections: unknown;
+  password_hash: string | null;
   is_indexable: boolean | null;
   ai_indexing: string | null;
 };
@@ -82,7 +82,7 @@ export async function getDiscoverPayload(input: {
     const profiles = (((data as SharedDiscoverRow[] | null) ?? [])
       .filter((row) => row.username)
       .map(toSharedDiscoverProfile)
-      .filter((profile) => matchesSharedDiscoverQuery(profile, query)));
+      .filter((profile) => matchesNameQuery(profile, query)));
 
     const categoryCounts = countCategories(profiles);
     const filtered = category ? profiles.filter((profile) => profile.categories.some((item) => item.slug === category)) : profiles;
@@ -101,11 +101,13 @@ export async function getDiscoverPayload(input: {
     };
   }
 
-  const client = await createClient();
-  let lookup = client
+  // The public can't read this table (migration 0054), so the server reads it and hands on only what
+  // toDiscoverProfile picks out.
+  const admin = createAdminClient();
+  let lookup = admin
     .from("vcard_profile_ext")
     .select(
-      "user_id, username, display_name, avatar_url, bio, verified, updated_at, sections, is_indexable, ai_indexing",
+      "user_id, username, display_name, avatar_url, bio, verified, updated_at, sections, password_hash, is_indexable, ai_indexing",
     )
     .eq("published", true)
     .is("deleted_at", null)
@@ -124,6 +126,8 @@ export async function getDiscoverPayload(input: {
   const { data } = await lookup;
   const profiles = ((data as DiscoverRow[] | null) ?? [])
     .filter((row) => row.username && row.is_indexable !== false && row.ai_indexing !== "disallow_all")
+    // The search also looks through bios, and a locked card's bio is private.
+    .filter((row) => !row.password_hash || matchesNameQuery(toDiscoverProfile(row), query))
     .map(toDiscoverProfile);
 
   const categoryCounts = countCategories(profiles);
@@ -169,7 +173,7 @@ function toDiscoverProfile(row: DiscoverRow): DiscoverProfile {
     username,
     displayName,
     avatarUrl: row.avatar_url,
-    bio: row.bio,
+    bio: row.password_hash ? null : row.bio,
     verified: row.verified === true,
     updatedAt: row.updated_at,
     profileUrl: `/u/${username}`,
@@ -218,7 +222,7 @@ function toSharedDiscoverProfile(row: SharedDiscoverRow): DiscoverProfile {
   };
 }
 
-function matchesSharedDiscoverQuery(profile: DiscoverProfile, query: string) {
+function matchesNameQuery(profile: DiscoverProfile, query: string) {
   if (!query) return true;
 
   const normalizedQuery = query.toLowerCase();
