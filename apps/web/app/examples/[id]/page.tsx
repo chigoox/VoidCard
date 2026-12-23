@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ShowcaseProfile, showcaseCover } from "@/components/showcase/ShowcaseProfile";
 import { SHOWCASE_TEMPLATES } from "@/lib/editor/showcaseTemplates";
 import { buildMetadata } from "@/lib/seo";
+import { inkOn } from "@/lib/color/ink";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -35,8 +36,8 @@ export default async function ExamplePage({ params }: Params) {
         <span className="min-w-0 flex-1 truncate text-center text-sm font-medium">{template.name}</span>
         <Link
           href={`/edit?template=${template.id}`}
-          className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-black transition hover:brightness-110"
-          style={{ background: accent }}
+          className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition hover:brightness-110"
+          style={{ background: accent, color: inkOn(accent) }}
         >
           Use this design
         </Link>

@@ -18,9 +18,9 @@ test("pwa: robots.txt blocks AI training bots", async ({ request }) => {
   const res = await request.get("/robots.txt");
   expect(res.status()).toBe(200);
   const body = await res.text();
-  expect(body).toMatch(/User-agent: GPTBot/);
-  expect(body).toMatch(/User-agent: ClaudeBot/);
-  expect(body).toMatch(/User-agent: CCBot/);
+  expect(body).toMatch(/User-agent: GPTBot/i);
+  expect(body).toMatch(/User-agent: ClaudeBot/i);
+  expect(body).toMatch(/User-agent: CCBot/i);
   expect(body).toMatch(/Sitemap:/);
 });
 

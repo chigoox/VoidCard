@@ -4,6 +4,7 @@ import { entitlementsFor } from "@/lib/entitlements";
 import { getManagedProfile } from "@/lib/profiles";
 import { createClient } from "@/lib/supabase/server";
 import { formatBytes } from "@/lib/utils";
+import { fetchUpcomingBooxAppointments, formatBooxDate, hasBookingSection } from "@/lib/boox/appointments";
 
 export default async function DashboardPage() {
   const u = await requireUser();
@@ -43,6 +44,10 @@ export default async function DashboardPage() {
     },
   ];
   const activationDone = activationItems.filter((item) => item.done).length;
+  // Only ask Boox when the page actually takes bookings.
+  const bookings = hasBookingSection(profile?.sections, profile?.sectionsDraft)
+    ? await fetchUpcomingBooxAppointments(u.id)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -111,6 +116,39 @@ export default async function DashboardPage() {
               </Link>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {bookings ? (
+        <section className="card p-5" data-testid="upcoming-bookings">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-xs uppercase tracking-widest text-ivory-mute">Upcoming bookings</p>
+            <a
+              href={`/api/boox/launch?next=${encodeURIComponent(`/${bookings.userName ?? ""}/Admin`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-gold hover:underline"
+            >
+              Open Boox calendar →
+            </a>
+          </div>
+          {!bookings.connected ? (
+            <p className="mt-2 text-sm text-ivory-dim">Your Boox account isn&apos;t linked to this login yet. Open Boox from your booking section to connect it.</p>
+          ) : bookings.appointments.length === 0 ? (
+            <p className="mt-2 text-sm text-ivory-dim">No upcoming appointments yet. Share your page so clients can book.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-onyx-800">
+              {bookings.appointments.map((a) => (
+                <li key={a.id || a.date} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <span className="min-w-0">
+                    <span className="block truncate text-ivory">{a.service}</span>
+                    <span className="text-xs text-ivory-mute">{a.customerName}{a.source === "vcard" ? " · booked on your page" : ""}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-ivory-dim">{formatBooxDate(a.date)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ) : null}
 

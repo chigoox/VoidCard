@@ -26,8 +26,8 @@ function SignupPageFallback() {
   return (
     <AuthShell
       eyebrow="Claim your handle"
-      title="Start your stack"
-      description="Create an account with email and password, keep the fallback magic-link path, or jump in with Google. Free includes every theme, every section type, and full analytics."
+      title="Claim your page"
+      description="Pick your handle — it becomes your page link (/u/yourhandle). Free includes every design, booking, your shop and tips."
       footer={
         <p className="text-center text-sm text-ivory-mute">
           Already have one? <Link className="text-gold hover:underline" href="/login">Sign in</Link>
@@ -67,7 +67,7 @@ function SignupPageContent() {
     e.preventDefault();
     setMsg(null);
     if (!validateUsername(username)) {
-      setMsg({ kind: "err", text: "Username must be 3-32 lowercase letters, digits, dot, dash or underscore." });
+      setMsg({ kind: "err", text: "Handles are 3–32 characters: lowercase letters, numbers, dots, dashes or underscores." });
       return;
     }
     if (password.length < 8) {
@@ -93,10 +93,10 @@ function SignupPageContent() {
             window.location.assign(buildCallbackPath(username.trim().toLowerCase(), nextPath));
           }
         }
-        else if (res.status === 429) setMsg({ kind: "err", text: "Too many requests. Slow down." });
+        else if (res.status === 429) setMsg({ kind: "err", text: "Too many tries. Please wait a minute and try again." });
         else setMsg({ kind: "err", text: data?.error ?? "Something went wrong." });
       } catch {
-        setMsg({ kind: "err", text: "Network error." });
+        setMsg({ kind: "err", text: "Couldn't connect. Check your internet and try again." });
       }
     });
   }
@@ -116,10 +116,10 @@ function SignupPageContent() {
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) setMsg({ kind: "ok", text: "Check your inbox to confirm." });
-        else if (res.status === 429) setMsg({ kind: "err", text: "Too many requests. Slow down." });
+        else if (res.status === 429) setMsg({ kind: "err", text: "Too many tries. Please wait a minute and try again." });
         else setMsg({ kind: "err", text: data?.error ?? "Something went wrong." });
       } catch {
-        setMsg({ kind: "err", text: "Network error." });
+        setMsg({ kind: "err", text: "Couldn't connect. Check your internet and try again." });
       }
     });
   }
@@ -155,8 +155,8 @@ function SignupPageContent() {
   return (
     <AuthShell
       eyebrow="Claim your handle"
-      title="Start your stack"
-      description="Create an account with email and password, keep the fallback magic-link path, or jump in with Google. Free includes every theme, every section type, and full analytics."
+      title="Claim your page"
+      description="Pick your handle — it becomes your page link (/u/yourhandle). Free includes every design, booking, your shop and tips."
       footer={
         <p className="text-center text-sm text-ivory-mute">
           Already have one? <Link className="text-gold hover:underline" href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"}>Sign in</Link>
@@ -178,7 +178,7 @@ function SignupPageContent() {
         </label>
 
         <label className="block">
-          <span className="text-xs uppercase tracking-[0.24em] text-ivory-mute">Username</span>
+          <span className="text-xs uppercase tracking-[0.24em] text-ivory-mute">Your handle</span>
           <div className="mt-2 flex items-center rounded-pill border border-onyx-600 bg-onyx-900/70 px-4 py-3 focus-within:border-gold/60">
             <span className="text-ivory-mute">@</span>
             <input
@@ -249,8 +249,7 @@ function SignupPageContent() {
       </div>
 
       <p className="mt-3 text-xs leading-5 text-ivory-mute">
-        Google can auto-generate a handle if you leave the username blank. If you already know the
-        handle you want, enter it first and we’ll pass it through the callback.
+        Using Google? Enter the handle you want first, or leave it blank and we&apos;ll suggest one.
       </p>
 
       {msg && (
@@ -262,11 +261,11 @@ function SignupPageContent() {
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-card border border-onyx-800 bg-onyx-900/40 p-4">
           <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Free forever</p>
-          <p className="mt-2 text-sm text-ivory-dim">All {THEME_COUNT} themes, full custom CSS, all {SECTION_TYPE_COUNT} section types (shop, booking and tips included), wallet pass, embed, and analytics.</p>
+          <p className="mt-2 text-sm text-ivory-dim">All {THEME_COUNT} designs and all {SECTION_TYPE_COUNT} section types — booking, shop and tips included — plus your wallet pass and analytics.</p>
         </div>
         <div className="rounded-card border border-onyx-800 bg-onyx-900/40 p-4">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Provisioned on callback</p>
-          <p className="mt-2 text-sm text-ivory-dim">We create or resume your primary profile record when auth completes, not in client state.</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">No card needed</p>
+          <p className="mt-2 text-sm text-ivory-dim">Start with your page today. Order a tap card whenever you&apos;re ready — from $19.</p>
         </div>
       </div>
     </AuthShell>

@@ -1,7 +1,8 @@
 "use client";
 
 import { Download, Share2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useInkOnAccent } from "@/lib/color/inkOn";
 
 export function PublicProfileActions({
   displayName,
@@ -15,9 +16,11 @@ export function PublicProfileActions({
   showSaveContact?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const ink = useInkOnAccent(rootRef);
   const actionStyle = {
     background: "var(--vc-accent, #d4af37)",
-    color: "var(--vc-bg, #0a0a0a)",
+    color: ink,
     boxShadow: "0 12px 32px -18px color-mix(in srgb, var(--vc-accent, #d4af37) 80%, transparent)",
   };
 
@@ -45,7 +48,7 @@ export function PublicProfileActions({
   }
 
   return (
-    <div className={showSaveContact ? "grid grid-cols-[minmax(0,1fr)_auto] gap-2" : "grid grid-cols-1 gap-2"} data-vc-profile-actions>
+    <div ref={rootRef} className={showSaveContact ? "grid grid-cols-[minmax(0,1fr)_auto] gap-2" : "grid grid-cols-1 gap-2"} data-vc-profile-actions>
       {showSaveContact ? (
         <a
           href={vcardUrl}

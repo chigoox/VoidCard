@@ -172,7 +172,7 @@ export function defaultTileSize(section: Section, rowHeight = DEFAULT_DESKTOP_SE
     case "email":
     case "schedule": return { w: 4, h: rows(64) };
     case "social": return { w: 6, h: rows(72) };
-    case "image": return { w: 6, h: rows(320) };
+    case "image": return section.props.fullWidth ? { w: 12, h: rows(420) } : { w: 6, h: rows(320) };
     case "video": return { w: section.props.aspect === "21/9" ? 12 : 6, h: rows(section.props.aspect === "21/9" ? 380 : 320) };
     case "youtube": return { w: 6, h: rows(320) };
     case "spotify": return { w: 6, h: rows(160) };
@@ -186,7 +186,8 @@ export function defaultTileSize(section: Section, rowHeight = DEFAULT_DESKTOP_SE
     case "qr": return { w: 3, h: rows(260) };
     case "tip": return { w: 6, h: rows(200) };
     case "store": return { w: 12, h: rows(420) };
-    case "booking": return { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
+    // Button mode is a single call-to-action; only the inline calendar needs the height.
+    case "booking": return section.props.mode === "button" ? { w: 12, h: rows(72) } : section.props.mode === "native" ? { w: 12, h: rows(300) } : { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
     case "stats": return { w: 6, h: rows(110) };
     case "testimonial": return { w: 4, h: rows(180) };
     case "feature": return { w: 4, h: rows(160) };
@@ -241,20 +242,56 @@ export function resolveDesktopLayout(sections: Section[], rowHeight = DEFAULT_DE
  * Tablet placements (6 columns). Stored `layout.tablet` wins; otherwise the
  * desktop placement is scaled down, so tablets get a sensible layout for free.
  */
+const MEDIA_TYPES = new Set<Section["type"]>(["image", "video", "gallery"]);
+
 export function resolveTabletLayout(sections: Section[], rowHeight = DEFAULT_DESKTOP_SETTINGS.rowHeight): Map<string, DesktopPlacement> {
   const desktop = resolveDesktopLayout(sections, rowHeight);
   const ratio = TABLET_COLS / COLS;
   const items: LayoutItem[] = [];
   const meta = new Map<string, Pick<DesktopPlacement, "align" | "sticky">>();
+  // A desktop sidebar (sticky tile pinned to the left edge, spanning the page)
+  // is too narrow on a tablet: it becomes a normal-height block across the top
+  // and the content column is stretched to the full tablet width.
+  let sidebarId: string | null = null;
+  let sidebarW = 0;
   for (const section of sections) {
-    const base = desktop.get(section.id);
-    if (!base) continue;
+    const p = desktop.get(section.id);
+    if (p?.sticky && p.x === 0 && p.y === 0 && p.w < COLS / 2 && !section.layout?.tablet) {
+      sidebarId = section.id;
+      sidebarW = p.w;
+      break;
+    }
+  }
+  const sidebarH = sidebarId ? defaultTileSize(sections.find((s) => s.id === sidebarId)!, rowHeight).h : 0;
+  for (const section of sections) {
+    const found = desktop.get(section.id);
+    if (!found) continue;
+    const base = { ...found };
     const stored = section.layout?.tablet;
     if (stored) {
       items.push({ id: section.id, ...clampRect(stored, TABLET_COLS) });
       meta.set(section.id, { align: stored.align, sticky: stored.sticky });
       continue;
     }
+    if (sidebarId) {
+      if (section.id === sidebarId) {
+        items.push({ id: section.id, x: 0, y: 0, w: TABLET_COLS, h: sidebarH });
+        meta.set(section.id, { align: base.align });
+        continue;
+      }
+      if (base.x >= sidebarW) {
+        const span = COLS - sidebarW;
+        let w = Math.max(1, Math.round((base.w / span) * TABLET_COLS));
+        let x = Math.round(((base.x - sidebarW) / span) * TABLET_COLS);
+        if (w < TABLET_COLS / 2) { w = TABLET_COLS / 2; x = x >= TABLET_COLS / 2 ? TABLET_COLS / 2 : 0; }
+        items.push({ id: section.id, ...clampRect({ x, y: base.y + sidebarH, w, h: base.h }, TABLET_COLS) });
+        meta.set(section.id, { align: base.align, sticky: base.sticky });
+        continue;
+      }
+    }
+    // Media keeps its aspect ratio, so on a narrower tablet it is shorter than
+    // its desktop slot; reserve less (cells still grow to fit their content).
+    if (MEDIA_TYPES.has(section.type)) base.h = Math.max(1, Math.round(base.h * 0.6));
     // Scale columns; tiles narrower than half the tablet go full width so
     // three-up desktop rows don't become cramped slivers.
     let w = Math.max(1, Math.round(base.w * ratio));
@@ -307,6 +344,13 @@ export type DesktopPresetId = (typeof DESKTOP_PRESETS)[number]["id"];
 
 const COMPACT_TYPES = new Set<Section["type"]>(["link", "phone", "email", "schedule"]);
 const FULL_TYPES = new Set<Section["type"]>(["divider", "spacer", "gallery", "store", "booking"]);
+/** Full-row sections: always-wide types plus full-bleed images and cinematic video. */
+function isFullWidth(section: Section) {
+  if (FULL_TYPES.has(section.type)) return true;
+  if (section.type === "image") return section.props.fullWidth === true;
+  if (section.type === "video") return section.props.aspect === "21/9";
+  return false;
+}
 
 export function applyDesktopPreset(sections: Section[], preset: DesktopPresetId, rowHeight = DEFAULT_DESKTOP_SETTINGS.rowHeight): Section[] {
   const visible = sections.filter(isDesktopVisible);
@@ -332,7 +376,7 @@ export function applyDesktopPreset(sections: Section[], preset: DesktopPresetId,
     if (header) items.push({ id: header.id, x: 0, y: 0, w: 12, h: size(header).h });
     for (const section of body) {
       const base = size(section);
-      const w = COMPACT_TYPES.has(section.type) ? 3 : FULL_TYPES.has(section.type) ? 12 : section.type === "qr" ? 3 : 6;
+      const w = COMPACT_TYPES.has(section.type) ? 3 : isFullWidth(section) ? 12 : section.type === "qr" ? 3 : 6;
       items.push({ id: section.id, ...findFreeSpot(items, w, base.h) });
       if (COMPACT_TYPES.has(section.type)) extra.set(section.id, { align: "center" });
     }
@@ -342,7 +386,7 @@ export function applyDesktopPreset(sections: Section[], preset: DesktopPresetId,
     const columns = [top, top];
     for (const section of body) {
       const base = size(section);
-      if (FULL_TYPES.has(section.type)) {
+      if (isFullWidth(section)) {
         const y = Math.max(...columns);
         items.push({ id: section.id, x: 0, y, w: 12, h: base.h });
         columns[0] = columns[1] = y + base.h;

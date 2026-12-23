@@ -11,19 +11,19 @@ type AuthShellProps = {
 };
 
 const STATS = [
-  { value: "30 sec", label: "Card pairing" },
-  { value: `${THEME_COUNT} themes`, label: "Included on Free" },
-  { value: "0 caps", label: "On links or views" },
+  { value: "1 min", label: "To set up your page" },
+  { value: `${THEME_COUNT} designs`, label: "Included free" },
+  { value: "0%", label: "Fee on your sales" },
 ];
 
 const NOTES = [
   {
-    title: "Luxury first",
-    body: "Onyx Gold ships as the default. Most people never have to redesign a thing.",
+    title: "Get booked",
+    body: "Clients pick a service, a time and pay your deposit right on your page.",
   },
   {
-    title: "One identity layer",
-    body: "Email, Google, wallet pass, and NFC pairing all converge on the same living profile.",
+    title: "Get paid",
+    body: "Sell products and take tips through your own Stripe account. We never take a cut.",
   },
 ];
 
@@ -63,17 +63,17 @@ export function AuthShell({ eyebrow, title, description, children, footer }: Aut
               </span>
               VoidCard
             </Link>
-            <p className="text-xs uppercase tracking-[0.3em] text-ivory-mute">Free forever on essentials</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-ivory-mute">Free forever</p>
           </div>
 
           <div className="max-w-2xl">
-            <p className="text-xs uppercase tracking-[0.38em] text-gold/80">ED5 identity stack</p>
+            <p className="text-xs uppercase tracking-[0.38em] text-gold/80">Your card + your page</p>
             <h1 className="mt-6 font-display text-5xl leading-[0.94] tracking-tight text-ivory sm:text-6xl">
               Tap once. Stay remembered.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-ivory-dim sm:text-lg">
-              Your card, profile, wallet pass, and follow-up funnel should feel like one polished
-              system. VoidCard keeps the auth moment as sharp as the profile that follows it.
+              One tap of your card opens your page: book you, shop you, tip you and save your
+              contact. Update it any time and every card you&apos;ve handed out stays current.
             </p>
           </div>
 

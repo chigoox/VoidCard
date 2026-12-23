@@ -86,7 +86,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 function Pre({ children }: { children: string }) {
   return (
-    <pre className="mt-3 overflow-x-auto rounded-card border border-onyx-700 bg-onyx-950 p-4 text-xs leading-relaxed text-ivory-dim">
+    <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-card border border-onyx-700 bg-onyx-950 p-4 text-xs leading-relaxed text-ivory-dim">
       <code>{children}</code>
     </pre>
   );

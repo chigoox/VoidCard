@@ -157,8 +157,8 @@ export default function PricingPage() {
         {TIERS.map((tier) => (
           <div
             key={tier.id}
-            className={`card flex flex-col p-7 ${
-              tier.highlight ? "ring-1 ring-gold/60 shadow-soft" : ""
+            className={`flex flex-col rounded-card border bg-white p-7 text-ink ${
+              tier.highlight ? "border-ink shadow-soft ring-1 ring-ink/10" : "border-paper-200"
             }`}
           >
             <div className="flex items-baseline justify-between">
@@ -172,9 +172,9 @@ export default function PricingPage() {
             <p className="mt-1 text-sm text-ink-500">{tier.tagline}</p>
             <div className="mt-5 flex items-baseline gap-2">
               <span className="font-display text-5xl text-ink">{tier.price}</span>
-              <span className="text-sm text-ink-400">/{tier.cadence}</span>
+              <span className="text-sm text-ink-400">{tier.cadence.startsWith("per") ? tier.cadence : `/${tier.cadence}`}</span>
             </div>
-            <ul className="mt-6 space-y-2.5 text-sm text-ink-500">
+            <ul className="mt-6 flex-1 space-y-2.5 text-sm text-ink-500">
               {tier.features.map((f) => (
                 <li key={f} className="flex gap-2">
                   <span className="text-ink-700">✓</span>
@@ -203,7 +203,7 @@ export default function PricingPage() {
           </p>
         </div>
 
-        <div className="mt-8 overflow-x-auto rounded-card border border-paper-200 bg-white">
+        <div className="mt-8 overflow-x-auto rounded-card border border-paper-200 bg-white" tabIndex={0} role="region" aria-label="Plan comparison table">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-paper-50 text-ink">
               <tr className="border-b border-paper-200">

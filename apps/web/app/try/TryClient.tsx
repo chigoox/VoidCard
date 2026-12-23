@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
+  CalendarCheck,
   Copy,
   Eye,
   EyeOff,
@@ -319,7 +320,7 @@ export default function TryClient() {
     });
   }
 
-  function addSection(kind: "link" | "phone" | "email" | "markdown" | "social") {
+  function addSection(kind: "link" | "phone" | "email" | "markdown" | "social" | "booking") {
     setSections((current) => {
       const handle = header.props.handle ?? "yourhandle";
       const nextSection =
@@ -331,7 +332,9 @@ export default function TryClient() {
               ? createMarkdownSection("**Short context block.**\n\nUse this for an intro, offer, or testimonial.")
               : kind === "social"
                 ? createSocialSection([{ platform: "instagram", handle }])
-                : createLinkSection("New link", "https://example.com", "pill");
+                : kind === "booking"
+                  ? createBookingSection(handle)
+                  : createLinkSection("New link", "https://example.com", "pill");
       return [...current, nextSection];
     });
     setAddMenuOpen(false);
@@ -365,12 +368,12 @@ export default function TryClient() {
       <div className="relative mx-auto max-w-7xl px-6 py-10 md:py-12">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs uppercase tracking-[0.28em] text-gold/80">Sandbox</p>
+            <p className="text-xs uppercase tracking-[0.28em] text-gold/80">No account needed</p>
             <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
               Try the editor
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-ivory-dim md:text-base">
-              Same editor shell, same live profile renderer, no sign-in required. This draft stays in local storage until you create an account.
+              Build your page right now and watch it update as you type. Your draft is saved on this device — sign up when you like it to keep it and get your link.
             </p>
           </div>
 
@@ -393,25 +396,25 @@ export default function TryClient() {
             <div>
               <p className="text-sm font-medium text-ivory">Draft saved in this browser</p>
               <p className="text-xs text-ivory-dim">
-                {restoredFromStorage ? "Restored your last sandbox session." : "Start here, then claim it when you sign up."}
+                {restoredFromStorage ? "Welcome back — your draft is right where you left it." : "Nothing is public until you sign up and publish."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={copyPreviewUrl}>
                 <Copy className="size-4" aria-hidden />
-                <span>{copied ? "Copied" : "Copy preview URL"}</span>
+                <span>{copied ? "Link copied" : "Copy preview link"}</span>
               </button>
               <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={resetDemo} disabled={pending}>
                 <RotateCcw className="size-4" aria-hidden />
-                <span>{pending ? "Resetting..." : "Reset demo"}</span>
+                <span>{pending ? "Starting over…" : "Start over"}</span>
               </button>
             </div>
           </div>
 
-          <div className="card flex items-center gap-2 px-4 py-3 text-xs text-ivory-dim">
+          <Link href="/examples" className="card flex items-center gap-2 px-4 py-3 text-xs text-ivory-dim transition hover:border-gold/40 hover:text-ivory">
             <Sparkles className="size-4 text-gold" aria-hidden />
-            Public sandbox backed by local storage.
-          </div>
+            Or start from a finished design →
+          </Link>
         </div>
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2 md:gap-6">
@@ -438,7 +441,7 @@ export default function TryClient() {
             ) : null}
 
             <div className="mb-3 flex items-center justify-between">
-              <div>
+              <div className={mobilePreviewOpen ? "max-md:invisible" : undefined}>
                 <p className="text-xs uppercase tracking-widest text-ivory-mute">Live preview</p>
                 <p className="text-xs text-ivory-dim">{profileUrl.replace("https://", "")}</p>
               </div>
@@ -467,6 +470,7 @@ export default function TryClient() {
                       username={header.props.handle}
                       isTop={section.id === firstVisibleSectionId}
                       topBleedOffset={previewStartsWithTopBleed ? "none" : "page"}
+                      showSamples
                     />
                   ))}
                 </div>
@@ -502,7 +506,7 @@ export default function TryClient() {
                     <p className="text-xs uppercase tracking-widest text-ivory-mute">
                       Sections <span className="ml-1 text-ivory-dim/70 normal-case tracking-normal">· {sections.length}</span>
                     </p>
-                    <p className="mt-1 text-sm text-ivory-dim">Build the same way the signed-in editor does: sections first, preview beside it.</p>
+                    <p className="mt-1 text-sm text-ivory-dim">Add, reorder and edit blocks — the preview updates as you type.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -548,7 +552,7 @@ export default function TryClient() {
                 ) : null}
 
                 {addMenuOpen ? (
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     <button type="button" className="btn-ghost justify-center px-3 py-3 text-xs" onClick={() => addSection("link")}>
                       <Plus className="size-4" aria-hidden />
                       Link
@@ -568,6 +572,10 @@ export default function TryClient() {
                     <button type="button" className="btn-ghost justify-center px-3 py-3 text-xs" onClick={() => addSection("social")}>
                       <Sparkles className="size-4" aria-hidden />
                       Social
+                    </button>
+                    <button type="button" className="btn-ghost justify-center px-3 py-3 text-xs" onClick={() => addSection("booking")}>
+                      <CalendarCheck className="size-4" aria-hidden />
+                      Booking
                     </button>
                   </div>
                 ) : null}
@@ -659,6 +667,22 @@ export default function TryClient() {
                                 maxLength={180}
                               />
                             </Field>
+                          </>
+                        ) : null}
+
+                        {section.type === "booking" ? (
+                          <>
+                            <Field label="Heading">
+                              <input
+                                value={section.props.heading ?? ""}
+                                placeholder="Book an appointment"
+                                onChange={(event) => updateSection(section.id, (current) => current.type === "booking" ? { ...current, props: { ...current.props, heading: event.target.value || undefined } } : current)}
+                                className="input"
+                              />
+                            </Field>
+                            <p className="text-xs leading-5 text-ivory-mute">
+                              Clients pick a service and a time, then pay your deposit right on your page. These are example services — after you sign up, connect your Boox account and your real services and hours show up here.
+                            </p>
                           </>
                         ) : null}
 
@@ -904,16 +928,16 @@ export default function TryClient() {
             {editorTab === "advanced" ? (
               <div className="card flex min-h-0 flex-1 flex-col border border-onyx-700 bg-onyx-950/95 p-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-onyx-950/85">
                 <p className="text-sm font-medium text-ivory">Advanced</p>
-                <p className="mt-2 text-sm text-ivory-dim">This sandbox is intentionally thin: local draft, real preview, and a shell that matches the signed-in editor.</p>
+                <p className="mt-2 text-sm text-ivory-dim">This is a quick-start version of the editor. Your draft stays on this device until you sign up.</p>
 
                 <div className="mt-5 space-y-3">
                   <div className="rounded-card border border-onyx-800 bg-onyx-950/50 p-4">
-                    <p className="text-sm font-medium text-ivory">Local storage key</p>
-                    <p className="mt-1 text-xs text-ivory-dim">{STORAGE_KEY}</p>
+                    <p className="text-sm font-medium text-ivory">Keep what you built</p>
+                    <p className="mt-1 text-xs text-ivory-dim">Sign up in this browser and your editor will offer to bring this page in.</p>
                   </div>
                   <div className="rounded-card border border-onyx-800 bg-onyx-950/50 p-4">
-                    <p className="text-sm font-medium text-ivory">Signed-in editor still adds</p>
-                    <p className="mt-2 text-sm leading-6 text-ivory-dim">Autosave, publish flow, templates, media library, scheduling, versions, and A/B variants. This page now mirrors the shell so the transition is coherent.</p>
+                    <p className="text-sm font-medium text-ivory">After you sign up you also get</p>
+                    <p className="mt-2 text-sm leading-6 text-ivory-dim">Autosave and publishing, designed templates, your photo and video library, scheduled updates, version history and A/B tests.</p>
                   </div>
                 </div>
               </div>
@@ -968,6 +992,28 @@ function createHeaderSection(profile: HeaderProfile): Extract<Section, { type: "
       showVerified: true,
       coverFullBleed: false,
       coverShadow: false,
+    },
+  };
+}
+
+function createBookingSection(handle: string): Extract<Section, { type: "booking" }> {
+  const svc = (name: string, dollars: number, durationMinutes: number, description?: string) => ({ name, priceCents: dollars * 100, durationMinutes, description });
+  return {
+    id: crypto.randomUUID(),
+    type: "booking",
+    visible: true,
+    props: {
+      provider: "boox",
+      ownerSlug: handle,
+      mode: "native",
+      theme: "onyx",
+      height: 820,
+      ctaLabel: "Book now",
+      heading: "Book an appointment",
+      samples: {
+        depositCents: 2500,
+        services: [svc("Signature session", 85, 60, "Our most-booked service"), svc("Quick consult", 40, 30), svc("Full package", 180, 120, "Everything, start to finish")],
+      },
     },
   };
 }
@@ -1056,6 +1102,8 @@ function sectionLabel(section: Section) {
       return "Social";
     case "markdown":
       return "Text";
+    case "booking":
+      return "Booking";
     default:
       return section.type;
   }
@@ -1075,6 +1123,8 @@ function sectionSummary(section: Section) {
       return `${section.props.items.length} profile${section.props.items.length === 1 ? "" : "s"}`;
     case "markdown":
       return section.props.md.replace(/[*_`>#-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 72) || "Text block";
+    case "booking":
+      return section.props.heading || "Book an appointment";
     default:
       return section.type;
   }

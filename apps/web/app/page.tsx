@@ -28,9 +28,9 @@ import { buildMetadata } from "@/lib/seo";
 import { jsonLdScript, faqPage } from "@/lib/jsonld";
 
 export const metadata = buildMetadata({
-  title: "VoidCard — NFC business cards + a free page that books, sells and saves your contact",
+  title: "VoidCard — tap cards + a free page that books and sells",
   description:
-    "For stylists, barbers, nail techs, boutiques, artists and local pros. One tap of your card opens a free page where clients book, buy, tip and save your contact. 0% platform fee on sales.",
+    "For stylists, barbers, nail techs, boutiques and local pros. One tap opens your free page: clients book, buy, tip and save your contact. 0% fee on sales.",
   path: "/",
 });
 
@@ -49,7 +49,7 @@ const HOME_FAQ = [
   },
   {
     q: "How does booking work?",
-    a: "Add a booking section and connect your Boox account. Clients pick a service and a time right from your page instead of messaging you.",
+    a: "Add a booking section and connect your Boox account. Clients pick a service and a time, then pay your deposit right on your page — no new tab, no app. The appointment lands straight in your Boox calendar with confirmation and reminder emails.",
   },
   {
     q: "Do my clients need an app?",

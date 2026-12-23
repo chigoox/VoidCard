@@ -5,7 +5,15 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CheckoutButton } from "@/components/checkout-button";
 import { TrustStrip } from "@/components/trust-strip";
-import { getCustomDesignAddonCents, getProductBySku, formatPrice, isCustomDesignAddonCardSku } from "@/lib/cms";
+import { getCustomDesignAddonCents, getProductBySku, listProducts, formatPrice, isCustomDesignAddonCardSku } from "@/lib/cms";
+import { fallbackProduct, productImages as imagesFor } from "@/lib/shop/catalog";
+
+/** DB product, or the built-in one when the catalog is empty (same rule as /shop). */
+async function loadProduct(sku: string) {
+  const fromDb = await getProductBySku(sku);
+  if (fromDb) return fromDb;
+  return (await listProducts()).length === 0 ? fallbackProduct(sku) : null;
+}
 import { buildMetadata } from "@/lib/seo";
 import { jsonLdScript, breadcrumbs } from "@/lib/jsonld";
 
@@ -13,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = await getProductBySku(slug);
+  const p = await loadProduct(slug);
   if (!p) return buildMetadata({ title: "Product not found", description: "This product is unavailable.", path: `/shop/${slug}` });
   return buildMetadata({
     title: `${p.name} — VoidCard Shop`,
@@ -31,7 +39,7 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
   const query = await searchParams;
-  const product = await getProductBySku(slug);
+  const product = await loadProduct(slug);
   if (!product || !product.active) notFound();
   const designId =
     typeof query?.design_id === "string" && /^[0-9a-f-]{36}$/i.test(query.design_id)
@@ -39,12 +47,16 @@ export default async function ProductPage({
       : undefined;
   const isCustomCard = product.sku === "card-custom";
   const supportsCustomDesignAddon = isCustomDesignAddonCardSku(product.sku);
-  const productImages = product.image_urls.length > 0 ? product.image_urls : product.image_url ? [product.image_url] : [];
+  const productImages = imagesFor(product);
   const customDesignAddonCents = supportsCustomDesignAddon ? await getCustomDesignAddonCents() : 0;
   const wantsCustomDesignAddon = supportsCustomDesignAddon && (query?.custom_design === "1" || Boolean(designId));
   const orderTotalCents = product.price_cents + (wantsCustomDesignAddon && designId ? customDesignAddonCents : 0);
   const designReturnTo = `/shop/${product.sku}${supportsCustomDesignAddon ? "?custom_design=1" : ""}`;
   const chooseDesignHref = `/cards/design?return_to=${encodeURIComponent(designReturnTo)}`;
+
+  // Digital upgrades (e.g. the Verified Badge) don't ship and aren't tapped.
+  const isDigital =
+    product.sku === "verified-badge" || /\bdigital\b/i.test(product.finish ?? "");
 
   const requiresVerified = Boolean(
     (product.metadata as { requires_verified?: boolean } | null)?.requires_verified,
@@ -67,10 +79,13 @@ export default async function ProductPage({
       />
       <SiteHeader />
 
-      <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-16 pt-12 md:grid-cols-2">
+      <div className="mx-auto max-w-6xl px-6 pt-8">
+        <Link href="/shop" className="text-sm text-ink-500 hover:text-ink">← Back to shop</Link>
+      </div>
+      <section className="mx-auto grid max-w-6xl gap-8 px-6 pb-16 pt-6 md:grid-cols-2 md:gap-12">
         <div className="surface space-y-3 overflow-hidden p-6">
           {productImages[0] ? (
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-card">
+            <div className="relative aspect-[4/3] w-full md:aspect-[4/5] overflow-hidden rounded-card">
               <Image
                 src={productImages[0]}
                 alt={product.name}
@@ -81,7 +96,7 @@ export default async function ProductPage({
               />
             </div>
           ) : (
-            <div className="flex aspect-[4/5] items-center justify-center rounded-card bg-gold-grad/10 ring-1 ring-gold/30">
+            <div className="flex aspect-[4/3] md:aspect-[4/5] items-center justify-center rounded-card bg-gold-grad/10 ring-1 ring-gold/30">
               <div className="font-display text-3xl text-ink">{product.name}</div>
             </div>
           )}
@@ -103,8 +118,7 @@ export default async function ProductPage({
         </div>
 
         <div>
-          <Link href="/shop" className="text-sm text-ink-500 hover:text-ink">← Back to shop</Link>
-          <h1 className="mt-2 font-display text-4xl leading-tight tracking-tight">{product.name}</h1>
+          <h1 className="font-display text-4xl leading-tight tracking-tight">{product.name}</h1>
           <div className="mt-3 font-display text-3xl text-ink">{formatPrice(product.price_cents, product.currency)}</div>
 
           <p className="mt-5 text-base text-ink-500">{product.blurb ?? product.description}</p>
@@ -115,7 +129,7 @@ export default async function ProductPage({
             {product.badge && (
               <span className="rounded-pill bg-ink px-2.5 py-1 font-semibold text-white">{product.badge}</span>
             )}
-            {includesVerified && (
+            {includesVerified && !/verified/i.test(product.badge ?? "") && (
               <span className="rounded-pill border border-gold/50 px-2.5 py-1 text-ink">Verified Badge included</span>
             )}
           </div>
@@ -142,12 +156,12 @@ export default async function ProductPage({
                     <Link href={chooseDesignHref} className="btn-primary" data-testid="card-addon-choose-design">
                       {designId ? "Change design" : "Choose design"}
                     </Link>
-                    <Link href={`/shop/${product.sku}`} className="btn-ghost">
+                    <Link href={`/shop/${product.sku}`} className="btn-outline">
                       Standard design
                     </Link>
                   </>
                 ) : (
-                  <Link href={`/shop/${product.sku}?custom_design=1`} className="btn-ghost" data-testid="card-addon-select">
+                  <Link href={`/shop/${product.sku}?custom_design=1`} className="btn-outline" data-testid="card-addon-select">
                     Add custom design
                   </Link>
                 )}
@@ -181,18 +195,31 @@ export default async function ProductPage({
               />
             )}
             {isCustomCard && designId && (
-              <Link href={chooseDesignHref} className="btn-ghost">
+              <Link href={chooseDesignHref} className="btn-outline">
                 Change design
               </Link>
             )}
           </div>
 
           <ul className="mt-10 space-y-3 text-sm text-ink-500">
-            <li>· Pairs in under 30 seconds with any iPhone or Android</li>
-            <li>· Works without an app install for you or the person tapping</li>
-            <li>· Cards never expire — update your profile any time</li>
-            <li>· 30-day refund on unused cards</li>
-            <li>· Stripe-secured checkout</li>
+            {(isDigital
+              ? [
+                  "Sign in, check out, and we review your verification",
+                  "The badge appears on your page once approved",
+                  "One-time purchase — no subscription",
+                  "Stays on your page as long as your account is active",
+                  "Stripe-secured checkout",
+                ]
+              : [
+                  "Pairs in under 30 seconds with any iPhone or Android",
+                  "Works without an app install for you or the person tapping",
+                  "Never expires — update your profile any time",
+                  "30-day refund if unused",
+                  "Stripe-secured checkout",
+                ]
+            ).map((line) => (
+              <li key={line}>· {line}</li>
+            ))}
           </ul>
         </div>
       </section>

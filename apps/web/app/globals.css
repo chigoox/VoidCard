@@ -543,3 +543,12 @@ html, body {
   linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.2) 55%, rgba(0,0,0,.82) 100%),
   radial-gradient(120% 70% at 0% 100%, color-mix(in srgb, var(--vc-accent, #d4af37) 22%, transparent), transparent 60%); }
 @media (prefers-reduced-motion: reduce) { .vc-hero-media video, .vc-design-media video { display: none; } }
+
+/* /try preview disables links and buttons; the booking widget is a safe
+   in-page demo (sample data, no checkout), so let visitors click through it. */
+.vc-try-preview [data-vc-booking] button {
+  pointer-events: auto !important;
+}
+.vc-try-preview [data-vc-booking] input {
+  user-select: text;
+}

@@ -28,9 +28,9 @@ function buildCallbackPath(nextPath: string | null) {
 function LoginPageFallback() {
   return (
     <AuthShell
-      eyebrow="Return to your stack"
+      eyebrow="Sign in"
       title="Welcome back"
-      description="Use password, magic link, or Google. The callback route finishes the profile lookup, onboarding resume, and destination redirect for you."
+      description="Sign in with your password, an email link, or Google."
       footer={
         <p className="text-center text-sm text-ivory-mute">
           New here? <Link className="text-gold hover:underline" href="/signup">Create an account</Link>
@@ -75,10 +75,10 @@ function LoginPageContent() {
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) setMsg({ kind: "ok", text: "Check your inbox for the magic link." });
-        else if (res.status === 429) setMsg({ kind: "err", text: "Too many requests. Slow down." });
+        else if (res.status === 429) setMsg({ kind: "err", text: "Too many tries. Please wait a minute and try again." });
         else setMsg({ kind: "err", text: data?.error ?? "Something went wrong." });
       } catch {
-        setMsg({ kind: "err", text: "Network error." });
+        setMsg({ kind: "err", text: "Couldn't connect. Check your internet and try again." });
       }
     });
   }
@@ -96,7 +96,7 @@ function LoginPageContent() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           if (res.status === 429) {
-            setMsg({ kind: "err", text: "Too many requests. Slow down." });
+            setMsg({ kind: "err", text: "Too many tries. Please wait a minute and try again." });
           } else {
             setMsg({ kind: "err", text: data?.error ?? "Something went wrong." });
           }
@@ -104,7 +104,7 @@ function LoginPageContent() {
         }
         window.location.assign(typeof data?.redirectTo === "string" ? data.redirectTo : buildCallbackPath(nextPath));
       } catch {
-        setMsg({ kind: "err", text: "Network error." });
+        setMsg({ kind: "err", text: "Couldn't connect. Check your internet and try again." });
         return;
       }
     });
@@ -133,9 +133,9 @@ function LoginPageContent() {
 
   return (
     <AuthShell
-      eyebrow="Return to your stack"
+      eyebrow="Sign in"
       title="Welcome back"
-      description="Use password, magic link, or Google. The callback route finishes the profile lookup, onboarding resume, and destination redirect for you."
+      description="Sign in with your password, an email link, or Google."
       footer={
         <p className="text-center text-sm text-ivory-mute">
           New here? <Link className="text-gold hover:underline" href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}>Create an account</Link>
@@ -146,7 +146,8 @@ function LoginPageContent() {
         <button
           type="button"
           data-testid="login-mode-password"
-          className={`rounded-pill px-4 py-2 text-sm transition ${mode === "password" ? "bg-gold text-onyx-950" : "text-ivory-mute hover:text-ivory"}`}
+          className={`rounded-pill px-4 py-2 text-sm font-medium transition ${mode === "password" ? "" : "text-ivory-mute hover:text-ivory"}`}
+          style={mode === "password" ? { background: "#0A0A0A", color: "#FFFFFF" } : undefined}
           onClick={() => {
             setMode("password");
             setMsg(null);
@@ -157,7 +158,8 @@ function LoginPageContent() {
         <button
           type="button"
           data-testid="login-mode-magic"
-          className={`rounded-pill px-4 py-2 text-sm transition ${mode === "magic" ? "bg-gold text-onyx-950" : "text-ivory-mute hover:text-ivory"}`}
+          className={`rounded-pill px-4 py-2 text-sm font-medium transition ${mode === "magic" ? "" : "text-ivory-mute hover:text-ivory"}`}
+          style={mode === "magic" ? { background: "#0A0A0A", color: "#FFFFFF" } : undefined}
           onClick={() => {
             setMode("magic");
             setMsg(null);
@@ -223,7 +225,7 @@ function LoginPageContent() {
           Continue with Google
         </button>
         <p className="mt-3 text-center text-xs leading-5 text-ivory-mute">
-          Use Google if you want the fastest path back to your dashboard and paired cards.
+          Signed up with Google? Use the same button to sign back in.
         </p>
       </div>
 
@@ -235,12 +237,12 @@ function LoginPageContent() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-card border border-onyx-800 bg-onyx-900/40 p-4">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Profiles</p>
-          <p className="mt-2 text-sm text-ivory-dim">Resume onboarding if you left mid-build, otherwise land straight in your dashboard.</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Pick up where you left off</p>
+          <p className="mt-2 text-sm text-ivory-dim">Didn&apos;t finish setting up? We&apos;ll take you right back to it.</p>
         </div>
         <div className="rounded-card border border-onyx-800 bg-onyx-900/40 p-4">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Pairing</p>
-          <p className="mt-2 text-sm text-ivory-dim">Your paired cards, wallet pass, and lead capture stay tied to the same account.</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-gold/80">Your cards stay linked</p>
+          <p className="mt-2 text-sm text-ivory-dim">Every card you&apos;ve handed out keeps opening your latest page.</p>
         </div>
       </div>
     </AuthShell>

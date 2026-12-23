@@ -14,8 +14,8 @@ function sourcesFor(src: string): Array<{ src: string; type?: string }> {
 }
 
 /**
- * A muted, looping background video. Plays only while on screen, and stays on
- * its poster for visitors who prefer reduced motion (or on data-saver).
+ * A muted, looping background video. Loads and plays only near the screen, and
+ * stays on its poster for visitors who prefer reduced motion (or on data-saver).
  */
 export function AmbientVideo({ src, poster, className }: { src: string; poster?: string; className?: string }) {
   const ref = useRef<HTMLVideoElement | null>(null);
@@ -29,10 +29,12 @@ export function AmbientVideo({ src, poster, className }: { src: string; poster?:
       video.pause();
       return;
     }
+    // No autoPlay attribute: that makes the browser download every video on the
+    // page up front. Start each one only when it scrolls near the screen.
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) void video.play().catch(() => {});
       else video.pause();
-    }, { threshold: 0.05 });
+    }, { threshold: 0.05, rootMargin: "200px 0px" });
     observer.observe(video);
     return () => observer.disconnect();
   }, [src]);
@@ -42,11 +44,10 @@ export function AmbientVideo({ src, poster, className }: { src: string; poster?:
       ref={ref}
       className={className}
       poster={poster}
-      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       aria-hidden
       tabIndex={-1}
     >

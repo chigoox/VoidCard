@@ -19,7 +19,7 @@ export function SiteFooter() {
             <li><Link href="/pricing" className="hover:text-ink">Pricing</Link></li>
             <li><Link href="/shop" className="hover:text-ink">Shop</Link></li>
             <li><Link href="/try" className="hover:text-ink">Try it</Link></li>
-            <li><Link href="/u/voidluxury" className="hover:text-ink">Examples</Link></li>
+            <li><Link href="/u/voidluxury" className="hover:text-ink">Live demo page</Link></li>
           </ul>
         </div>
 

@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
+import { PublicProfileActions } from "@/components/profile/PublicProfileActions";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { ProfileStack } from "@/components/sections/ProfileStack";
 import { DesignFx } from "@/components/sections/DesignFx";
@@ -6,6 +7,7 @@ import type { ShowcaseTemplate } from "@/lib/editor/showcaseTemplates";
 import { applyDesktopPreset, desktopLayoutCss, normalizeDesktopSettings } from "@/lib/sections/desktopLayout";
 import { getThemePreset, themeToCss } from "@/lib/themes/presets";
 import { Sections } from "@/lib/sections/types";
+import { SITE_URL } from "@/lib/seo";
 
 const column: CSSProperties = { width: "100%", maxWidth: "min(100%, var(--vc-max-width, 480px))", background: "transparent", color: "var(--vc-fg, #f7f3ea)" };
 
@@ -14,6 +16,19 @@ export function ShowcaseProfile({ template, handle }: { template: ShowcaseTempla
   const { preset, ...desktop } = template.desktop;
   const settings = normalizeDesktopSettings({ ...desktop, enabled: true });
   const sections = Sections.parse(applyDesktopPreset(template.build(handle), preset, settings.rowHeight));
+  // Same Save Contact / Share row a published profile shows under its header.
+  // Examples have no stored contact, so Save Contact downloads a sample vCard.
+  const headerIndex = sections.findIndex((s) => s.visible !== false && s.type === "header");
+  const header = sections[headerIndex];
+  const displayName = header?.type === "header" ? header.props.name : template.name;
+  const vcard = ["BEGIN:VCARD", "VERSION:3.0", `FN:${displayName}`, `URL:${SITE_URL}/examples/${template.id}`, "NOTE:Example VoidCard page", "END:VCARD"].join("\r\n");
+  const actions = (
+    <PublicProfileActions
+      displayName={displayName}
+      profileUrl={`${SITE_URL}/examples/${template.id}`}
+      vcardUrl={`data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`}
+    />
+  );
 
   return (
     <main className="vc-profile-shell home-theme vc-desktop-on min-h-screen">
@@ -24,7 +39,12 @@ export function ShowcaseProfile({ template, handle }: { template: ShowcaseTempla
         <ProfileStack
           sections={sections}
           settings={settings}
-          renderSection={(s, i) => <SectionRenderer key={s.id} section={s} isTop={i === 0} username={handle} />}
+          renderSection={(s, i) => (
+            <Fragment key={s.id}>
+              <SectionRenderer section={s} isTop={i === 0} username={handle} showSamples />
+              {i === headerIndex ? actions : null}
+            </Fragment>
+          )}
         />
       </div>
     </main>
@@ -44,10 +64,23 @@ function luminance(hex: string) {
 
 /** Cover media and a button colour that reads on the dark gallery cards. */
 export function showcaseCover(template: ShowcaseTemplate) {
-  const header = template.build("example").find((s) => s.type === "header");
+  const built = template.build("example");
+  const header = built.find((s) => s.type === "header");
   const themeAccent = getThemePreset(template.themeId).vars["--vc-accent"] ?? "#d4af37";
   // Near-black accents (e.g. ivory-noir) vanish on a dark card; fall back to ivory.
   const accent = luminance(themeAccent) < 0.12 ? "#f5f1e8" : themeAccent;
-  if (header?.type !== "header") return { image: undefined, video: undefined, tagline: "", accent };
-  return { image: header.props.coverUrl, video: header.props.coverVideoUrl, tagline: header.props.tagline ?? "", accent };
+  const tagline = header?.type === "header" ? header.props.tagline ?? "" : "";
+  if (header?.type === "header" && header.props.coverUrl) {
+    return { image: header.props.coverUrl, video: header.props.coverVideoUrl, tagline, accent };
+  }
+  // Pages that open with their own media instead of a header cover.
+  for (const section of built) {
+    if (section.type === "video" && section.props.poster) return { image: section.props.poster, video: section.props.src, tagline, accent };
+    if (section.type === "image") return { image: section.props.src, video: undefined, tagline, accent };
+  }
+  // Link-in-bio pages without a cover: use the profile photo.
+  if (header?.type === "header" && header.props.avatarUrl) {
+    return { image: header.props.avatarUrl, video: undefined, tagline, accent };
+  }
+  return { image: undefined, video: undefined, tagline, accent };
 }

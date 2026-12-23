@@ -45,7 +45,7 @@ export function MobileNav({ isLoggedIn }: MobileNavProps) {
       {open && (
         <div
           id={menuId}
-          className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top,0px))] z-50 border-b border-paper-200 bg-white/95 shadow-md backdrop-blur-md"
+          className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top,0px))] z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-paper-200 bg-white px-3 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.25)]"
         >
           <nav className="safe-menu-panel mx-auto max-w-7xl py-4">
             <ul className="space-y-1">
@@ -54,7 +54,7 @@ export function MobileNav({ isLoggedIn }: MobileNavProps) {
                   <Link
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block min-h-11 rounded-lg px-3 py-3 text-sm text-ink-500 hover:bg-paper-50 hover:text-ink"
+                    className="block min-h-11 rounded-lg px-3 py-3 text-base text-ink-700 hover:bg-paper-50 hover:text-ink"
                   >
                     {link.label}
                   </Link>
@@ -74,7 +74,7 @@ export function MobileNav({ isLoggedIn }: MobileNavProps) {
                     <Link
                       href="/login"
                       onClick={() => setOpen(false)}
-                      className="block min-h-11 rounded-lg px-3 py-3 text-sm text-ink-500 hover:bg-paper-50 hover:text-ink"
+                      className="block min-h-11 rounded-lg px-3 py-3 text-base text-ink-700 hover:bg-paper-50 hover:text-ink"
                     >
                       Sign in
                     </Link>

@@ -136,3 +136,27 @@ describe("tile styles", () => {
     expect(Sections.safeParse([{ id: id(1), type: "divider", props: {}, layout: { tile: { image: "javascript:alert(1)" } } }]).success).toBe(false);
   });
 });
+
+describe("tablet layout from a desktop sidebar", () => {
+  it("turns the pinned sidebar into a top block and widens the content column", async () => {
+    const { applyDesktopPreset, resolveTabletLayout, TABLET_COLS } = await import("./desktopLayout");
+    const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+    const sections = [
+      { id: id(1), type: "header", visible: true, props: { name: "Salon", layout: "hero" } },
+      { id: id(2), type: "markdown", visible: true, props: { md: "Hello" } },
+      { id: id(3), type: "link", visible: true, props: { label: "Book", url: "https://example.com", style: "pill" } },
+    ] as unknown as Parameters<typeof applyDesktopPreset>[0];
+    const laidOut = applyDesktopPreset(sections, "sidebar", 8);
+    const tablet = resolveTabletLayout(laidOut, 8);
+    const header = tablet.get(id(1))!;
+    expect(header).toMatchObject({ x: 0, y: 0, w: TABLET_COLS });
+    expect(header.sticky).toBeUndefined();
+    for (const other of [id(2), id(3)]) {
+      const p = tablet.get(other)!;
+      expect(p.y).toBeGreaterThanOrEqual(header.h);
+      expect(p.w).toBeGreaterThanOrEqual(TABLET_COLS / 2);
+    }
+    // The first content block starts right under the header, not far below.
+    expect(Math.min(tablet.get(id(2))!.y, tablet.get(id(3))!.y)).toBe(header.h);
+  });
+});

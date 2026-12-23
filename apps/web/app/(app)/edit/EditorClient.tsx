@@ -11,6 +11,7 @@ import { Eye, FolderOpen, Globe, Plus, Redo2, Save, Trash2, Undo2, Upload, X } f
 import { deleteVariantB, deleteVersion, getStorageUsage, getVariantB, listOwnedSellerProducts, listVersions, publishDraft, restoreVersion, saveDraft, saveVariantB, setCustomCss, setScheduledPublish, setTheme, snapshotVersion } from "./actions";
 import {
   Section as SectionSchema,
+  Sections as SectionsSchema,
   SECTION_TYPES,
   GALLERY_LAYOUTS,
   SOCIAL_DISPLAY_MODES,
@@ -31,6 +32,7 @@ import { TileWrap } from "@/components/sections/ProfileStack";
 import { DesignFx } from "@/components/sections/DesignFx";
 import { isLightTheme, readThemeSwitch, writeThemeSwitch, type ThemeSwitchSettings } from "@/lib/editor/themeSwitch";
 import { EditorWorkspace } from "./workspace/EditorWorkspace";
+import { BooxConnectionStatus } from "./BooxConnectionStatus";
 import type { WorkspaceChange } from "./workspace/grid";
 
 const StyleStudioPanel = dynamic(() => import("./StyleStudioPanel"), {
@@ -586,7 +588,7 @@ function PreviewSection({ section, isTop, topBleedOffset }: { section: SectionRe
     );
   }
 
-  return <SectionRenderer section={parsed.data} isTop={isTop} topBleedOffset={topBleedOffset} />;
+  return <SectionRenderer section={parsed.data} isTop={isTop} topBleedOffset={topBleedOffset} showSamples />;
 }
 
 function SectionEditorFields({
@@ -1286,20 +1288,23 @@ function SectionEditorFields({
               data-testid={`booking-slug-${section.id}`}
             />
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <BooxConnectionStatus slug={p.ownerSlug} />
+          <div className={p.mode === "embed" ? "grid grid-cols-2 gap-2" : "grid grid-cols-1 gap-2"}>
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
-              Mode
+              How visitors book
               <select
                 className={INPUT_CLASS_NAME}
                 value={p.mode}
-                onChange={(event) => onChange({ ...section, props: { ...p, mode: event.target.value as "embed" | "button" } })}
+                onChange={(event) => onChange({ ...section, props: { ...p, mode: event.target.value as "native" | "embed" | "button" } })}
               >
-                <option value="embed">Embed widget</option>
-                <option value="button">Button (opens new tab)</option>
+                <option value="native">Book on my page (recommended)</option>
+                <option value="embed">Boox page inside a frame</option>
+                <option value="button">Button (opens Boox)</option>
               </select>
             </label>
+            {p.mode === "embed" ? (
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
-              Theme
+              Frame theme
               <select
                 className={INPUT_CLASS_NAME}
                 value={p.theme}
@@ -1309,8 +1314,37 @@ function SectionEditorFields({
                 <option value="light">Light</option>
               </select>
             </label>
+            ) : null}
           </div>
-          {p.mode === "embed" ? (
+          {p.mode === "native" ? (
+            <>
+              <label className="block text-xs uppercase tracking-widest text-ivory-mute">
+                Heading
+                <input
+                  className={INPUT_CLASS_NAME}
+                  value={p.heading ?? ""}
+                  placeholder="Book an appointment"
+                  maxLength={80}
+                  onChange={(event) => onChange({ ...section, props: { ...p, heading: event.target.value || undefined } })}
+                />
+              </label>
+              <p className="text-xs text-ivory-mute">
+                Visitors pick a service, a time and pay the deposit without leaving your page. Services, hours and deposit come from your Boox account, and bookings land in your Boox calendar.
+              </p>
+              {p.samples ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-gold/30 bg-gold/5 p-3 text-xs text-ivory-mute" data-testid={`booking-samples-${section.id}`}>
+                  <span>The preview shows example services from the template. Visitors see your real Boox services.</span>
+                  <button
+                    type="button"
+                    className="rounded-pill border border-gold/40 px-3 py-1 text-gold hover:bg-gold/10"
+                    onClick={() => onChange({ ...section, props: { ...p, samples: undefined } })}
+                  >
+                    Remove examples
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : p.mode === "embed" ? (
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
               Initial height (px)
               <input
@@ -1525,6 +1559,23 @@ function StoreSectionEditorRow({
           Show prices
         </label>
       </div>
+
+      {p.samples && p.samples.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-gold/30 bg-gold/5 p-3 text-xs text-ivory-mute" data-testid={`store-samples-${section.id}`}>
+          <p className="min-w-0 flex-1">
+            {p.productIds.length === 0
+              ? `The preview shows ${p.samples.length} sample products from the template. Visitors won't see them — pick your own products below to fill this shop.`
+              : "Your products replace the template's sample products."}
+          </p>
+          <button
+            type="button"
+            className="rounded-pill border border-onyx-700 px-3 py-1 text-ivory hover:border-gold"
+            onClick={() => onChange({ ...section, props: { ...p, samples: undefined } })}
+          >
+            Remove samples
+          </button>
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <p className="text-[11px] uppercase tracking-[0.25em] text-ivory-mute">
@@ -1894,7 +1945,7 @@ export default function EditorClient({
       case "embed": nextSection = { ...base, type, props: { html: "<p>Embed</p>", height: 300, autoHeight: false, allowDomains: [] } }; break;
         case "gallery": nextSection = { ...base, type, props: { images: [{ src: "https://placehold.co/600", alt: "" }], layout: "grid", lightbox: true, carouselFullWidth: false, filters: [], showCategoryStories: false } }; break;
       case "store": nextSection = { ...base, type, props: { title: "Shop", productIds: [], layout: "grid", showPrice: true, buttonLabel: "Buy now" } }; break;
-      case "booking": nextSection = { ...base, type, props: { provider: "boox", ownerSlug: username, mode: "embed", theme: "onyx", height: 820, ctaLabel: "Book now" } }; break;
+      case "booking": nextSection = { ...base, type, props: { provider: "boox", ownerSlug: username, mode: "native", theme: "onyx", height: 820, ctaLabel: "Book now" } }; break;
     }
 
     pushHistory();
@@ -1965,6 +2016,42 @@ export default function EditorClient({
     });
     setTemplatesOpen(false);
     setAnnouncement(`Loaded the ${tpl.name} design`);
+  }
+
+  // A page built in the public /try sandbox (saved in this browser) can be
+  // brought into the account after signing up, as that page promises.
+  const TRY_DRAFT_KEY = "vc.try.draft.v2";
+  const [tryDraft, setTryDraft] = useState<{ sections: Sections; themeId: string } | null>(null);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(TRY_DRAFT_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw) as { themeId?: unknown; sections?: unknown };
+      const parsed = SectionsSchema.safeParse(data.sections);
+      if (!parsed.success || parsed.data.length === 0) return;
+      setTryDraft({ sections: parsed.data, themeId: typeof data.themeId === "string" ? data.themeId : themeId });
+    } catch {
+      // storage unavailable or not JSON: nothing to offer
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- check once on mount
+  }, []);
+
+  function forgetTryDraft() {
+    try { window.localStorage.removeItem(TRY_DRAFT_KEY); } catch {}
+    setTryDraft(null);
+  }
+
+  function applyTryDraft() {
+    if (!tryDraft) return;
+    if (sections.length > 0 && !window.confirm("Replace your page with the one you built in Try the editor? You can undo this.")) return;
+    pushHistory();
+    markDirty();
+    setSections(tryDraft.sections.map((section) =>
+      section.type === "header" ? ({ ...section, props: { ...section.props, handle: username } } as SectionRecord) : section,
+    ) as Sections);
+    setThemeId(getThemePreset(tryDraft.themeId).id);
+    forgetTryDraft();
+    setAnnouncement("Loaded the page you built in Try the editor");
   }
 
   const requestedTemplateHandled = useRef(false);
@@ -2303,6 +2390,20 @@ export default function EditorClient({
       style={workspaceMode ? { width: "min(calc(100vw - 1.5rem), 1680px)", marginLeft: "calc(50% - min(calc(50vw - 0.75rem), 840px))" } : undefined}
     >
       <DesignFx />
+      {tryDraft ? (
+        <div
+          className="order-first flex flex-wrap items-center justify-between gap-3 rounded-card border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-ivory md:col-span-2"
+          data-testid="try-draft-offer"
+        >
+          <span>
+            You built a page in <b>Try the editor</b> ({tryDraft.sections.length} block{tryDraft.sections.length === 1 ? "" : "s"}). Want to use it here?
+          </span>
+          <span className="flex gap-2">
+            <button type="button" className="btn-gold px-4 py-2 text-xs" onClick={applyTryDraft}>Use my draft</button>
+            <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={forgetTryDraft}>No thanks</button>
+          </span>
+        </div>
+      ) : null}
       <div
         className={[
           "order-2 min-w-0 md:order-2 md:sticky md:top-24 md:self-start",
