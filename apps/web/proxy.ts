@@ -4,6 +4,7 @@ import { createAdminClient } from "./lib/supabase/admin";
 import { getCookieDomain } from "./lib/supabase/cookie-domain";
 import { buildCsp, cspHeaderName, generateNonce, REPORT_TO_HEADER } from "./lib/csp";
 import { ONBOARDING_COOKIE, ONBOARDING_TOTAL_STEPS } from "./lib/onboarding-constants";
+import { KNOWN_ROOTS } from "./lib/route-roots";
 
 const PUBLIC_ROUTES = [
   /^\/$/,
@@ -75,14 +76,6 @@ const ONBOARDING_GATED_ROUTES = [
 function isOnboardingGated(pathname: string) {
   return ONBOARDING_GATED_ROUTES.some((re) => re.test(pathname));
 }
-
-// Every top-level route that exists in app/. Anything else is an unknown URL:
-// let Next render the 404 page instead of bouncing visitors to /login.
-const KNOWN_ROOTS = new Set([
-  "account", "cards", "contacts", "dashboard", "edit", "fonts", "insights", "links", "onboarding",
-  "orders", "profiles", "settings", "share", "team", "variants", "admin", "api", "actions", "auth",
-  "billing", "c", "embed", "exchange", "s", "u", "discover", "docs", "legal",
-]);
 
 function isUnknownRoute(pathname: string) {
   const root = pathname.split("/")[1] ?? "";

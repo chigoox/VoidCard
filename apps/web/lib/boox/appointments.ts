@@ -28,7 +28,17 @@ export async function fetchUpcomingBooxAppointments(userId: string): Promise<Boo
     return {
       connected: Boolean(body.connected),
       userName: typeof body.userName === "string" ? body.userName : null,
-      appointments: Array.isArray(body.appointments) ? body.appointments.slice(0, 5) : [],
+      // Keep only well-formed rows so one bad record can't break the dashboard.
+      appointments: (Array.isArray(body.appointments) ? body.appointments : [])
+        .filter((a): a is BooxUpcoming["appointments"][number] => Boolean(a) && typeof a.date === "string" && a.date.length > 0)
+        .slice(0, 5)
+        .map((a) => ({
+          id: String(a.id ?? ""),
+          date: a.date,
+          service: typeof a.service === "string" && a.service ? a.service : "Appointment",
+          customerName: typeof a.customerName === "string" ? a.customerName : "",
+          source: a.source === "vcard" ? "vcard" : "boox",
+        })),
     };
   } catch {
     return null;

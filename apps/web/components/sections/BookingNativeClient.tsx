@@ -66,10 +66,12 @@ export function calendarLinks(b: BookedSummary) {
   };
 }
 
-function money(cents: number) {
+function money(cents: number, currency = "usd") {
+  let code = (currency || "usd").toUpperCase();
+  try { new Intl.NumberFormat("en-US", { style: "currency", currency: code }); } catch { code = "USD"; }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: code,
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 }
@@ -158,6 +160,9 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
     const params = new URLSearchParams(window.location.search);
     const next = params.get("booked") === "1" ? "booked" : params.get("booking") === "cancelled" ? "cancelled" : null;
     if (!next) return;
+    // With several booking sections on a page, only the one that was booked reacts.
+    const target = params.get("bk");
+    if (target && target !== slug) return;
     setNotice(next);
     if (next === "booked") {
       try {
@@ -171,7 +176,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
     // Show the result where the customer left off, then tidy the URL so a
     // refresh or a shared link doesn't repeat the confirmation.
     window.setTimeout(() => rootRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
-    for (const k of ["booked", "appt", "booking"]) params.delete(k);
+    for (const k of ["booked", "appt", "booking", "bk"]) params.delete(k);
     const qs = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
   }, [isSample, slug]);
@@ -197,12 +202,23 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
 
   const service: BooxService | undefined = profile?.services.find((s) => s.id === serviceId);
   const addons = useMemo(() => (profile?.addons ?? []).filter((a) => addonIds.includes(a.id)), [profile, addonIds]);
+  const fmt = (cents: number) => money(cents, profile?.currency);
   const totalCents = (service?.priceCents ?? 0) + addons.reduce((n, a) => n + a.priceCents, 0);
   const totalMinutes = (service?.durationMinutes ?? 0) + addons.reduce((n, a) => n + a.durationMinutes, 0);
 
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setSubmitting(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  const slotsRequest = useRef(0);
   const loadSlots = useCallback(
     async (from: Date) => {
       if (!serviceId) return;
+      const requestId = ++slotsRequest.current;
       if (isSample) {
         setSlots(sampleSlots(from, DAYS_PER_PAGE));
         return;
@@ -212,11 +228,13 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
         const qs = new URLSearchParams({ from: isoDay(from), days: String(DAYS_PER_PAGE), now: wallNow(), service: serviceId });
         const res = await fetch(`/api/public/booking/${encodeURIComponent(slug)}/slots?${qs}`);
         const body = await res.json().catch(() => null);
+        // A slower reply for an earlier service/page must not overwrite this one.
+        if (requestId !== slotsRequest.current) return;
         setSlots(res.ok && body?.slots ? body.slots : {});
       } catch {
-        setSlots({});
+        if (requestId === slotsRequest.current) setSlots({});
       } finally {
-        setSlotsLoading(false);
+        if (requestId === slotsRequest.current) setSlotsLoading(false);
       }
     },
     [isSample, serviceId, slug],
@@ -259,7 +277,8 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
     setSubmitting(true);
     try {
       const returnUrl = new URL(window.location.href);
-      for (const k of ["booked", "appt", "booking"]) returnUrl.searchParams.delete(k);
+      for (const k of ["booked", "appt", "booking", "bk"]) returnUrl.searchParams.delete(k);
+      returnUrl.searchParams.set("bk", slug);
       const res = await fetch(`/api/public/booking/${encodeURIComponent(slug)}/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -332,7 +351,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
         </h3>
         {profile && profile.depositCents > 0 && profile.acceptsBookings && profile.services.length > 0 ? (
           <p className="text-xs" style={{ color: MUTE }}>
-            {money(profile.depositCents)} deposit holds your spot · free cancellation up to {profile.rules.cancelWindowHours}h before
+            {fmt(profile.depositCents)} deposit holds your spot · free cancellation up to {profile.rules.cancelWindowHours}h before
           </p>
         ) : null}
       </div>
@@ -514,7 +533,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold" style={{ color: active ? ACCENT : "var(--vc-fg, #f4eee2)" }}>
-                  {money(s.priceCents)}
+                  {fmt(s.priceCents)}
                 </span>
               </button>
             );
@@ -553,7 +572,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                   }}
                 >
                   {on ? "✓ " : "+ "}
-                  {a.name} · {money(a.priceCents)}
+                  {a.name} · {fmt(a.priceCents)}
                 </button>
               );
             })}
@@ -709,7 +728,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                 {service.name}
                 {addons.length ? ` + ${addons.map((a) => a.name).join(", ")}` : ""}
               </span>
-              <span style={{ color: "var(--vc-fg, #f4eee2)" }}>{money(totalCents)}</span>
+              <span style={{ color: "var(--vc-fg, #f4eee2)" }}>{fmt(totalCents)}</span>
             </div>
             <div className="flex justify-between gap-3 text-xs" style={{ color: MUTE }}>
               <span>
@@ -719,12 +738,12 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
             </div>
             <div className="flex justify-between gap-3 border-t pt-1.5 text-xs" style={{ borderColor: SURFACE_BORDER, color: MUTE }}>
               <span>Due now (deposit)</span>
-              <span className="font-semibold" style={{ color: ACCENT }}>{money(profile.depositCents)}</span>
+              <span className="font-semibold" style={{ color: ACCENT }}>{fmt(profile.depositCents)}</span>
             </div>
             {totalCents > profile.depositCents ? (
               <div className="flex justify-between gap-3 text-xs" style={{ color: MUTE }}>
                 <span>Due at appointment</span>
-                <span>{money(totalCents - profile.depositCents)}</span>
+                <span>{fmt(totalCents - profile.depositCents)}</span>
               </div>
             ) : null}
           </div>
@@ -747,7 +766,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
             data-testid="booking-submit"
           >
             {submitting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            {submitting ? "Opening secure checkout…" : `Pay ${money(profile.depositCents)} deposit & book`}
+            {submitting ? "Opening secure checkout…" : `Pay ${fmt(profile.depositCents)} deposit & book`}
           </button>
           <p className="text-center text-[11px]" style={{ color: MUTE }}>
             Secure payment by Stripe · Booking managed by Boox

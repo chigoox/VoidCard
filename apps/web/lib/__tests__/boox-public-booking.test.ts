@@ -62,3 +62,20 @@ describe("dashboard booking helpers", async () => {
     expect(hasBookingSection([{ type: "link" }], null)).toBe(false);
   });
 });
+
+describe("booking hardening", async () => {
+  const { BOOX_SLUG_RE: RE, clampWallNow } = await import("@/lib/boox/publicBooking");
+  it("rejects dot-only slugs that would become path segments", () => {
+    expect(RE.test(".")).toBe(false);
+    expect(RE.test("..")).toBe(false);
+    expect(RE.test(".hidden")).toBe(false);
+    expect(RE.test("gloss.hair")).toBe(true);
+  });
+  it("keeps real local clocks and replaces implausible ones", () => {
+    const now = Date.UTC(2027, 2, 15, 12, 0);
+    expect(clampWallNow("2027-03-15T04:00", now)).toBe("2027-03-15T04:00"); // UTC-8
+    expect(clampWallNow("2027-03-16T01:30", now)).toBe("2027-03-16T01:30"); // UTC+13:30
+    expect(clampWallNow("2000-01-01T00:00", now)).toBe("2027-03-16T02:00");
+    expect(clampWallNow(null, now)).toBe("2027-03-16T02:00");
+  });
+});

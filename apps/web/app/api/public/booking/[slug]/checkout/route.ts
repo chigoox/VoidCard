@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { BOOX_SLUG_RE, booxFetch, toSiteReturnUrl } from "@/lib/boox/publicBooking";
+import { BOOX_SLUG_RE, booxFetch, clampWallNow, toSiteReturnUrl } from "@/lib/boox/publicBooking";
 import { rateLimits } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/seo";
 
@@ -55,8 +55,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   try {
     const res = await booxFetch(`/${encodeURIComponent(slug)}/checkout`, {
       method: "POST",
-      body: JSON.stringify({ ...parsed.data, returnUrl }),
+      body: JSON.stringify({ ...parsed.data, now: clampWallNow(parsed.data.now), returnUrl }),
       timeoutMs: 15000,
+      withServiceSecret: true,
     });
     const body = (await res.json().catch(() => null)) as { url?: string; message?: string; error?: string } | null;
     if (!res.ok || !body?.url) {

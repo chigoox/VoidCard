@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BOOX_SLUG_RE, booxFetch } from "@/lib/boox/publicBooking";
+import { BOOX_SLUG_RE, booxFetch, clampWallNow } from "@/lib/boox/publicBooking";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,10 +10,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (!BOOX_SLUG_RE.test(slug)) return NextResponse.json({ error: "bad_slug" }, { status: 400 });
   const src = new URL(req.url).searchParams;
   const qs = new URLSearchParams();
-  for (const key of ["from", "days", "now", "service"]) {
+  for (const key of ["from", "days", "service"]) {
     const v = src.get(key);
     if (v && v.length <= 40) qs.set(key, v);
   }
+  qs.set("now", clampWallNow(src.get("now")));
   try {
     const res = await booxFetch(`/${encodeURIComponent(slug)}/slots?${qs.toString()}`);
     const body = await res.json().catch(() => ({ error: "bad_upstream" }));
