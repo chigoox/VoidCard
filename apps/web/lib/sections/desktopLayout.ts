@@ -247,6 +247,20 @@ export function resolveTabletLayout(sections: Section[], rowHeight = DEFAULT_DES
   const ratio = TABLET_COLS / COLS;
   const items: LayoutItem[] = [];
   const meta = new Map<string, Pick<DesktopPlacement, "align" | "sticky">>();
+  // A desktop sidebar (sticky tile pinned to the left edge, spanning the page)
+  // is too narrow on a tablet: it becomes a normal-height block across the top
+  // and the content column is stretched to the full tablet width.
+  let sidebarId: string | null = null;
+  let sidebarW = 0;
+  for (const section of sections) {
+    const p = desktop.get(section.id);
+    if (p?.sticky && p.x === 0 && p.y === 0 && p.w < COLS / 2 && !section.layout?.tablet) {
+      sidebarId = section.id;
+      sidebarW = p.w;
+      break;
+    }
+  }
+  const sidebarH = sidebarId ? defaultTileSize(sections.find((s) => s.id === sidebarId)!, rowHeight).h : 0;
   for (const section of sections) {
     const base = desktop.get(section.id);
     if (!base) continue;
@@ -255,6 +269,22 @@ export function resolveTabletLayout(sections: Section[], rowHeight = DEFAULT_DES
       items.push({ id: section.id, ...clampRect(stored, TABLET_COLS) });
       meta.set(section.id, { align: stored.align, sticky: stored.sticky });
       continue;
+    }
+    if (sidebarId) {
+      if (section.id === sidebarId) {
+        items.push({ id: section.id, x: 0, y: 0, w: TABLET_COLS, h: sidebarH });
+        meta.set(section.id, { align: base.align });
+        continue;
+      }
+      if (base.x >= sidebarW) {
+        const span = COLS - sidebarW;
+        let w = Math.max(1, Math.round((base.w / span) * TABLET_COLS));
+        let x = Math.round(((base.x - sidebarW) / span) * TABLET_COLS);
+        if (w < TABLET_COLS / 2) { w = TABLET_COLS / 2; x = x >= TABLET_COLS / 2 ? TABLET_COLS / 2 : 0; }
+        items.push({ id: section.id, ...clampRect({ x, y: base.y + sidebarH, w, h: base.h }, TABLET_COLS) });
+        meta.set(section.id, { align: base.align, sticky: base.sticky });
+        continue;
+      }
     }
     // Scale columns; tiles narrower than half the tablet go full width so
     // three-up desktop rows don't become cramped slivers.
