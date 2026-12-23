@@ -187,7 +187,7 @@ export function defaultTileSize(section: Section, rowHeight = DEFAULT_DESKTOP_SE
     case "tip": return { w: 6, h: rows(200) };
     case "store": return { w: 12, h: rows(420) };
     // Button mode is a single call-to-action; only the inline calendar needs the height.
-    case "booking": return section.props.mode === "button" ? { w: 12, h: rows(72) } : section.props.mode === "native" ? { w: 12, h: rows(440) } : { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
+    case "booking": return section.props.mode === "button" ? { w: 12, h: rows(72) } : section.props.mode === "native" ? { w: 12, h: rows(300) } : { w: 12, h: rows(Math.min(section.props.height ?? 820, 1200)) };
     case "stats": return { w: 6, h: rows(110) };
     case "testimonial": return { w: 4, h: rows(180) };
     case "feature": return { w: 4, h: rows(160) };
@@ -242,6 +242,8 @@ export function resolveDesktopLayout(sections: Section[], rowHeight = DEFAULT_DE
  * Tablet placements (6 columns). Stored `layout.tablet` wins; otherwise the
  * desktop placement is scaled down, so tablets get a sensible layout for free.
  */
+const MEDIA_TYPES = new Set<Section["type"]>(["image", "video", "gallery"]);
+
 export function resolveTabletLayout(sections: Section[], rowHeight = DEFAULT_DESKTOP_SETTINGS.rowHeight): Map<string, DesktopPlacement> {
   const desktop = resolveDesktopLayout(sections, rowHeight);
   const ratio = TABLET_COLS / COLS;
@@ -262,8 +264,9 @@ export function resolveTabletLayout(sections: Section[], rowHeight = DEFAULT_DES
   }
   const sidebarH = sidebarId ? defaultTileSize(sections.find((s) => s.id === sidebarId)!, rowHeight).h : 0;
   for (const section of sections) {
-    const base = desktop.get(section.id);
-    if (!base) continue;
+    const found = desktop.get(section.id);
+    if (!found) continue;
+    const base = { ...found };
     const stored = section.layout?.tablet;
     if (stored) {
       items.push({ id: section.id, ...clampRect(stored, TABLET_COLS) });
@@ -286,6 +289,9 @@ export function resolveTabletLayout(sections: Section[], rowHeight = DEFAULT_DES
         continue;
       }
     }
+    // Media keeps its aspect ratio, so on a narrower tablet it is shorter than
+    // its desktop slot; reserve less (cells still grow to fit their content).
+    if (MEDIA_TYPES.has(section.type)) base.h = Math.max(1, Math.round(base.h * 0.6));
     // Scale columns; tiles narrower than half the tablet go full width so
     // three-up desktop rows don't become cramped slivers.
     let w = Math.max(1, Math.round(base.w * ratio));
