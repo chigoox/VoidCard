@@ -122,7 +122,8 @@ export async function loadWalletProfile(username: string): Promise<WalletProfile
     userId: profile.ownerUserId,
     username: profile.username,
     displayName: profile.displayName?.trim() || `@${profile.username}`,
-    bio: profile.bio,
+    // Anyone can ask for a pass by username, so a locked card's bio stays off it.
+    bio: profile.passwordHash ? null : profile.bio,
     avatarUrl: profile.avatarUrl,
     verified: profile.verified === true,
     updatedAt: profile.updatedAt,
@@ -138,7 +139,8 @@ export async function loadWalletProfileByUserId(userId: string): Promise<WalletP
     userId: profile.ownerUserId,
     username: profile.username,
     displayName: profile.displayName?.trim() || `@${profile.username}`,
-    bio: profile.bio,
+    // Anyone can ask for a pass by username, so a locked card's bio stays off it.
+    bio: profile.passwordHash ? null : profile.bio,
     avatarUrl: profile.avatarUrl,
     verified: profile.verified === true,
     updatedAt: profile.updatedAt,
