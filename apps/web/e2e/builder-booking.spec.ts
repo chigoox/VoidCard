@@ -23,8 +23,11 @@ test.describe("builder — booking section", () => {
     await slugInput.fill("demo-handle");
     await expect(slugInput).toHaveValue("demo-handle");
 
-    // Embed mode is default — height field should be present.
-    await expect(newRow.locator('input[type="number"]').first()).toBeVisible();
+    // "Book on my page" (native) is the default: heading field, no frame height.
+    await expect(newRow.getByPlaceholder("Book an appointment")).toBeVisible();
+    await expect(newRow.locator("select").first()).toHaveValue("native");
+    // The username is checked against Boox right away.
+    await expect(newRow.getByRole("status").first()).toBeVisible();
 
     await page.locator('[data-testid="save-draft"]:visible').click();
     await expect(rows).toHaveCount(before + 1);
