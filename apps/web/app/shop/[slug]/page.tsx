@@ -5,7 +5,15 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CheckoutButton } from "@/components/checkout-button";
 import { TrustStrip } from "@/components/trust-strip";
-import { getCustomDesignAddonCents, getProductBySku, formatPrice, isCustomDesignAddonCardSku } from "@/lib/cms";
+import { getCustomDesignAddonCents, getProductBySku, listProducts, formatPrice, isCustomDesignAddonCardSku } from "@/lib/cms";
+import { fallbackProduct, productImages as imagesFor } from "@/lib/shop/catalog";
+
+/** DB product, or the built-in one when the catalog is empty (same rule as /shop). */
+async function loadProduct(sku: string) {
+  const fromDb = await getProductBySku(sku);
+  if (fromDb) return fromDb;
+  return (await listProducts()).length === 0 ? fallbackProduct(sku) : null;
+}
 import { buildMetadata } from "@/lib/seo";
 import { jsonLdScript, breadcrumbs } from "@/lib/jsonld";
 
@@ -13,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = await getProductBySku(slug);
+  const p = await loadProduct(slug);
   if (!p) return buildMetadata({ title: "Product not found", description: "This product is unavailable.", path: `/shop/${slug}` });
   return buildMetadata({
     title: `${p.name} — VoidCard Shop`,
@@ -31,7 +39,7 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
   const query = await searchParams;
-  const product = await getProductBySku(slug);
+  const product = await loadProduct(slug);
   if (!product || !product.active) notFound();
   const designId =
     typeof query?.design_id === "string" && /^[0-9a-f-]{36}$/i.test(query.design_id)
@@ -39,7 +47,7 @@ export default async function ProductPage({
       : undefined;
   const isCustomCard = product.sku === "card-custom";
   const supportsCustomDesignAddon = isCustomDesignAddonCardSku(product.sku);
-  const productImages = product.image_urls.length > 0 ? product.image_urls : product.image_url ? [product.image_url] : [];
+  const productImages = imagesFor(product);
   const customDesignAddonCents = supportsCustomDesignAddon ? await getCustomDesignAddonCents() : 0;
   const wantsCustomDesignAddon = supportsCustomDesignAddon && (query?.custom_design === "1" || Boolean(designId));
   const orderTotalCents = product.price_cents + (wantsCustomDesignAddon && designId ? customDesignAddonCents : 0);
@@ -115,7 +123,7 @@ export default async function ProductPage({
             {product.badge && (
               <span className="rounded-pill bg-ink px-2.5 py-1 font-semibold text-white">{product.badge}</span>
             )}
-            {includesVerified && (
+            {includesVerified && !/verified/i.test(product.badge ?? "") && (
               <span className="rounded-pill border border-gold/50 px-2.5 py-1 text-ink">Verified Badge included</span>
             )}
           </div>
@@ -142,12 +150,12 @@ export default async function ProductPage({
                     <Link href={chooseDesignHref} className="btn-primary" data-testid="card-addon-choose-design">
                       {designId ? "Change design" : "Choose design"}
                     </Link>
-                    <Link href={`/shop/${product.sku}`} className="btn-ghost">
+                    <Link href={`/shop/${product.sku}`} className="btn-outline">
                       Standard design
                     </Link>
                   </>
                 ) : (
-                  <Link href={`/shop/${product.sku}?custom_design=1`} className="btn-ghost" data-testid="card-addon-select">
+                  <Link href={`/shop/${product.sku}?custom_design=1`} className="btn-outline" data-testid="card-addon-select">
                     Add custom design
                   </Link>
                 )}
@@ -181,7 +189,7 @@ export default async function ProductPage({
               />
             )}
             {isCustomCard && designId && (
-              <Link href={chooseDesignHref} className="btn-ghost">
+              <Link href={chooseDesignHref} className="btn-outline">
                 Change design
               </Link>
             )}
