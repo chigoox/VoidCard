@@ -928,16 +928,16 @@ export default function TryClient() {
             {editorTab === "advanced" ? (
               <div className="card flex min-h-0 flex-1 flex-col border border-onyx-700 bg-onyx-950/95 p-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-onyx-950/85">
                 <p className="text-sm font-medium text-ivory">Advanced</p>
-                <p className="mt-2 text-sm text-ivory-dim">This sandbox is intentionally thin: local draft, real preview, and a shell that matches the signed-in editor.</p>
+                <p className="mt-2 text-sm text-ivory-dim">This is a quick-start version of the editor. Your draft stays on this device until you sign up.</p>
 
                 <div className="mt-5 space-y-3">
                   <div className="rounded-card border border-onyx-800 bg-onyx-950/50 p-4">
-                    <p className="text-sm font-medium text-ivory">Local storage key</p>
-                    <p className="mt-1 text-xs text-ivory-dim">{STORAGE_KEY}</p>
+                    <p className="text-sm font-medium text-ivory">Keep what you built</p>
+                    <p className="mt-1 text-xs text-ivory-dim">Sign up in this browser and your editor will offer to bring this page in.</p>
                   </div>
                   <div className="rounded-card border border-onyx-800 bg-onyx-950/50 p-4">
-                    <p className="text-sm font-medium text-ivory">Signed-in editor still adds</p>
-                    <p className="mt-2 text-sm leading-6 text-ivory-dim">Autosave, publish flow, templates, media library, scheduling, versions, and A/B variants. This page now mirrors the shell so the transition is coherent.</p>
+                    <p className="text-sm font-medium text-ivory">After you sign up you also get</p>
+                    <p className="mt-2 text-sm leading-6 text-ivory-dim">Autosave and publishing, designed templates, your photo and video library, scheduled updates, version history and A/B tests.</p>
                   </div>
                 </div>
               </div>

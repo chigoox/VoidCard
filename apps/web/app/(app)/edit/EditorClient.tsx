@@ -11,6 +11,7 @@ import { Eye, FolderOpen, Globe, Plus, Redo2, Save, Trash2, Undo2, Upload, X } f
 import { deleteVariantB, deleteVersion, getStorageUsage, getVariantB, listOwnedSellerProducts, listVersions, publishDraft, restoreVersion, saveDraft, saveVariantB, setCustomCss, setScheduledPublish, setTheme, snapshotVersion } from "./actions";
 import {
   Section as SectionSchema,
+  Sections as SectionsSchema,
   SECTION_TYPES,
   GALLERY_LAYOUTS,
   SOCIAL_DISPLAY_MODES,
@@ -2017,6 +2018,42 @@ export default function EditorClient({
     setAnnouncement(`Loaded the ${tpl.name} design`);
   }
 
+  // A page built in the public /try sandbox (saved in this browser) can be
+  // brought into the account after signing up, as that page promises.
+  const TRY_DRAFT_KEY = "vc.try.draft.v2";
+  const [tryDraft, setTryDraft] = useState<{ sections: Sections; themeId: string } | null>(null);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(TRY_DRAFT_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw) as { themeId?: unknown; sections?: unknown };
+      const parsed = SectionsSchema.safeParse(data.sections);
+      if (!parsed.success || parsed.data.length === 0) return;
+      setTryDraft({ sections: parsed.data, themeId: typeof data.themeId === "string" ? data.themeId : themeId });
+    } catch {
+      // storage unavailable or not JSON: nothing to offer
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- check once on mount
+  }, []);
+
+  function forgetTryDraft() {
+    try { window.localStorage.removeItem(TRY_DRAFT_KEY); } catch {}
+    setTryDraft(null);
+  }
+
+  function applyTryDraft() {
+    if (!tryDraft) return;
+    if (sections.length > 0 && !window.confirm("Replace your page with the one you built in Try the editor? You can undo this.")) return;
+    pushHistory();
+    markDirty();
+    setSections(tryDraft.sections.map((section) =>
+      section.type === "header" ? ({ ...section, props: { ...section.props, handle: username } } as SectionRecord) : section,
+    ) as Sections);
+    setThemeId(getThemePreset(tryDraft.themeId).id);
+    forgetTryDraft();
+    setAnnouncement("Loaded the page you built in Try the editor");
+  }
+
   const requestedTemplateHandled = useRef(false);
   useEffect(() => {
     if (requestedTemplateHandled.current || !requestedTemplate) return;
@@ -2353,6 +2390,20 @@ export default function EditorClient({
       style={workspaceMode ? { width: "min(calc(100vw - 1.5rem), 1680px)", marginLeft: "calc(50% - min(calc(50vw - 0.75rem), 840px))" } : undefined}
     >
       <DesignFx />
+      {tryDraft ? (
+        <div
+          className="order-first flex flex-wrap items-center justify-between gap-3 rounded-card border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-ivory md:col-span-2"
+          data-testid="try-draft-offer"
+        >
+          <span>
+            You built a page in <b>Try the editor</b> ({tryDraft.sections.length} block{tryDraft.sections.length === 1 ? "" : "s"}). Want to use it here?
+          </span>
+          <span className="flex gap-2">
+            <button type="button" className="btn-gold px-4 py-2 text-xs" onClick={applyTryDraft}>Use my draft</button>
+            <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={forgetTryDraft}>No thanks</button>
+          </span>
+        </div>
+      ) : null}
       <div
         className={[
           "order-2 min-w-0 md:order-2 md:sticky md:top-24 md:self-start",
