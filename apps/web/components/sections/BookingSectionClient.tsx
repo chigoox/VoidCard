@@ -87,7 +87,9 @@ export function BookingSectionClient({
       src={embedSrc}
       title="Booking"
       loading="lazy"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      // Top navigation: Stripe won't show its payment page in a frame, so Boox sends the whole
+      // window there once the visitor presses the button. It can't move the page on its own.
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
       allow="payment *; clipboard-write"
       style={{ ...style, height: measured ?? height, width: "100%", border: 0 }}
     />

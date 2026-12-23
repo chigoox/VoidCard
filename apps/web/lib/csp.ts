@@ -32,6 +32,17 @@ export function generateNonce(): string {
  */
 const CDN_ORIGIN = `https://${cdnHost()}`;
 
+const BOOX_HOME = "https://boox.ed5enterprise.com";
+
+/** Where the Boox booking window comes from. A mistyped setting must not break the header. */
+function booxOrigin(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_BOOX_URL || BOOX_HOME).origin;
+  } catch {
+    return BOOX_HOME;
+  }
+}
+
 export function buildCsp(nonce: string): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -104,6 +115,7 @@ export function buildCsp(nonce: string): string {
       "https://js.stripe.com",
       "https://hooks.stripe.com",
       "https://challenges.cloudflare.com",
+      booxOrigin(),
     ],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
