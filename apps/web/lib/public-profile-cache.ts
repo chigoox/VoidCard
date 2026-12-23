@@ -11,6 +11,15 @@ export function publicProfileCacheTag(username: string) {
 
 export async function findCachedPublicProfileByUsername(username: string) {
   const normalized = username.trim().toLowerCase();
+  // A failed lookup (missing server config, database down) should read as
+  // "no such profile" and render the 404 page, not crash the route.
+  return loadCached(normalized).catch((error: unknown) => {
+    console.error("[public-profile] lookup failed", normalized, error);
+    return null;
+  });
+}
+
+function loadCached(normalized: string) {
   return unstable_cache(
     () => findPublicProfileByUsername(normalized),
     ["vcard-public-profile", normalized],
