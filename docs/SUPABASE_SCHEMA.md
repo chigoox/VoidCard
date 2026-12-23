@@ -68,6 +68,8 @@ All runs UTC. `pg_cron` extension required.
 
 - `vcard_profile_ext`, `vcard_profiles`, `vcard_ab_variants`: owner full RW; no public SELECT (0054). Pages read
   published cards with the service role, so a card's password and drafts never reach a visitor's browser.
+- `vcard_profile_ext`: the plan, verified badge, extra storage, branding and custom font columns are written by the
+  service role only (0055). Owners can write the columns listed in that migration; a new column needs its own grant.
 - `vcard_taps`, `vcard_csp_reports`, `vcard_stripe_events`, `vcard_email_outbox`,
   `vcard_nfc_jti`: writes via service-role only.
 - `vcard_audit_log`: admin SELECT all; user SELECT only rows targeting them.
