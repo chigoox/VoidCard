@@ -54,6 +54,10 @@ export default async function ProductPage({
   const designReturnTo = `/shop/${product.sku}${supportsCustomDesignAddon ? "?custom_design=1" : ""}`;
   const chooseDesignHref = `/cards/design?return_to=${encodeURIComponent(designReturnTo)}`;
 
+  // Digital upgrades (e.g. the Verified Badge) don't ship and aren't tapped.
+  const isDigital =
+    product.sku === "verified-badge" || /\bdigital\b/i.test(product.finish ?? "");
+
   const requiresVerified = Boolean(
     (product.metadata as { requires_verified?: boolean } | null)?.requires_verified,
   );
@@ -196,11 +200,24 @@ export default async function ProductPage({
           </div>
 
           <ul className="mt-10 space-y-3 text-sm text-ink-500">
-            <li>· Pairs in under 30 seconds with any iPhone or Android</li>
-            <li>· Works without an app install for you or the person tapping</li>
-            <li>· Cards never expire — update your profile any time</li>
-            <li>· 30-day refund on unused cards</li>
-            <li>· Stripe-secured checkout</li>
+            {(isDigital
+              ? [
+                  "Sign in, check out, and we review your verification",
+                  "The badge appears on your page once approved",
+                  "One-time purchase — no subscription",
+                  "Stays on your page as long as your account is active",
+                  "Stripe-secured checkout",
+                ]
+              : [
+                  "Pairs in under 30 seconds with any iPhone or Android",
+                  "Works without an app install for you or the person tapping",
+                  "Never expires — update your profile any time",
+                  "30-day refund if unused",
+                  "Stripe-secured checkout",
+                ]
+            ).map((line) => (
+              <li key={line}>· {line}</li>
+            ))}
           </ul>
         </div>
       </section>
