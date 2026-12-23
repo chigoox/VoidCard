@@ -79,10 +79,13 @@ export default async function ProductPage({
       />
       <SiteHeader />
 
-      <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-16 pt-12 md:grid-cols-2">
+      <div className="mx-auto max-w-6xl px-6 pt-8">
+        <Link href="/shop" className="text-sm text-ink-500 hover:text-ink">← Back to shop</Link>
+      </div>
+      <section className="mx-auto grid max-w-6xl gap-8 px-6 pb-16 pt-6 md:grid-cols-2 md:gap-12">
         <div className="surface space-y-3 overflow-hidden p-6">
           {productImages[0] ? (
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-card">
+            <div className="relative aspect-[4/3] w-full md:aspect-[4/5] overflow-hidden rounded-card">
               <Image
                 src={productImages[0]}
                 alt={product.name}
@@ -93,7 +96,7 @@ export default async function ProductPage({
               />
             </div>
           ) : (
-            <div className="flex aspect-[4/5] items-center justify-center rounded-card bg-gold-grad/10 ring-1 ring-gold/30">
+            <div className="flex aspect-[4/3] md:aspect-[4/5] items-center justify-center rounded-card bg-gold-grad/10 ring-1 ring-gold/30">
               <div className="font-display text-3xl text-ink">{product.name}</div>
             </div>
           )}
@@ -115,8 +118,7 @@ export default async function ProductPage({
         </div>
 
         <div>
-          <Link href="/shop" className="text-sm text-ink-500 hover:text-ink">← Back to shop</Link>
-          <h1 className="mt-2 font-display text-4xl leading-tight tracking-tight">{product.name}</h1>
+          <h1 className="font-display text-4xl leading-tight tracking-tight">{product.name}</h1>
           <div className="mt-3 font-display text-3xl text-ink">{formatPrice(product.price_cents, product.currency)}</div>
 
           <p className="mt-5 text-base text-ink-500">{product.blurb ?? product.description}</p>
