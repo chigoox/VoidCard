@@ -625,6 +625,12 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
               );
             })}
           </div>
+          {submitError && !time ? (
+            // e.g. "That time was just taken": the details step is hidden until a new time is picked.
+            <p className="rounded-xl border px-3 py-2 text-xs" style={{ borderColor: "rgba(248,113,113,0.45)", color: "#f87171" }} role="alert">
+              {submitError}
+            </p>
+          ) : null}
           {slotsLoading || !slots ? (
             <div className="flex items-center gap-2 py-2 text-xs" style={{ color: MUTE }}>
               <Loader2 className="size-4 animate-spin" aria-hidden /> Finding open times…
@@ -641,6 +647,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                     aria-checked={active}
                     onClick={() => {
                       setTime(t);
+                      setSubmitError(null);
                       window.setTimeout(() => detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
                     }}
                     className="rounded-xl border px-2 py-2.5 text-sm font-medium transition"
