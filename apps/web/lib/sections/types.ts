@@ -310,7 +310,7 @@ const Booking = Base.extend({
     provider: z.literal("boox").default("boox"),
     ownerSlug: z.string().min(1).max(64),
     // native = VoidCard's own booking widget that books straight into Boox.
-    mode: z.enum(["native", "embed", "button"]).default("native"),
+    mode: z.enum(["native", "embed", "button"]).default("embed"),
     theme: z.enum(["onyx", "light"]).default("onyx"),
     height: z.number().int().positive().max(4000).default(820),
     ctaLabel: z.string().max(40).default("Book now"),

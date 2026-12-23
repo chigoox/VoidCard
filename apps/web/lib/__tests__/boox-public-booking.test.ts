@@ -29,8 +29,13 @@ describe("BOOX_SLUG_RE", () => {
 describe("booking section schema", () => {
   const base = { id: "3f1c2a4e-8b5d-4c6f-9a7e-1d2b3c4d5e6f", type: "booking", visible: true };
 
-  it("defaults new booking sections to the native widget", () => {
+  it("keeps saved sections without a mode on the embed (pre-native behaviour)", () => {
     const parsed = SectionSchema.parse({ ...base, props: { ownerSlug: "gloss" } });
+    expect(parsed.type === "booking" && parsed.props.mode).toBe("embed");
+  });
+
+  it("accepts the native widget when chosen (the editor sets it for new sections)", () => {
+    const parsed = SectionSchema.parse({ ...base, props: { ownerSlug: "gloss", mode: "native" } });
     expect(parsed.type === "booking" && parsed.props.mode).toBe("native");
   });
 
