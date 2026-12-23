@@ -19,6 +19,8 @@ type Props = {
 };
 
 const DAYS_PER_PAGE = 14;
+/** Long menus collapse to this many services until "Show all" is tapped. */
+const SERVICES_COLLAPSED = 5;
 const SURFACE_BORDER = "color-mix(in srgb, var(--vc-accent, #d4af37) 18%, rgba(255,255,255,0.08))";
 const MUTE = "var(--vc-fg-mute, #a8a39a)";
 const ACCENT = "var(--vc-accent, #d4af37)";
@@ -104,6 +106,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
   const [profile, setProfile] = useState<BooxBookingProfile | null>(samples ? sampleProfile(samples, slug) : null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [showAllServices, setShowAllServices] = useState(false);
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [pageStart, setPageStart] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
   const [slots, setSlots] = useState<Record<string, string[]> | null>(null);
@@ -391,7 +394,10 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
       <div className="space-y-2">
         {stepLabel(1, "Choose a service", Boolean(service))}
         <div className="space-y-2" role="radiogroup" aria-label="Services">
-          {profile.services.map((s) => {
+          {(showAllServices || profile.services.length <= SERVICES_COLLAPSED + 1
+            ? profile.services
+            : profile.services.filter((s, i) => i < SERVICES_COLLAPSED || s.id === serviceId)
+          ).map((s) => {
             const active = s.id === serviceId;
             return (
               <button
@@ -411,6 +417,10 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
                 }}
                 data-testid="booking-service"
               >
+                {s.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote Boox photo, small thumbnail
+                  <img src={s.image} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl object-cover" />
+                ) : null}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold" style={{ color: "var(--vc-fg, #f4eee2)" }}>{s.name}</span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: MUTE }}>
@@ -430,6 +440,16 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
             );
           })}
         </div>
+        {!showAllServices && profile.services.length > SERVICES_COLLAPSED + 1 ? (
+          <button
+            type="button"
+            onClick={() => setShowAllServices(true)}
+            className="w-full rounded-2xl border px-4 py-2.5 text-xs font-semibold transition"
+            style={{ borderColor: SURFACE_BORDER, color: ACCENT }}
+          >
+            Show all {profile.services.length} services
+          </button>
+        ) : null}
       </div>
 
       {/* Add-ons */}

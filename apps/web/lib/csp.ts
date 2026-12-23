@@ -77,6 +77,8 @@ export function buildCsp(nonce: string): string {
       CDN_ORIGIN,
       "https://*.stripe.com",
       "https://lh3.googleusercontent.com",
+      // Boox service photos shown in the native booking widget.
+      "https://firebasestorage.googleapis.com",
       "https://avatars.githubusercontent.com",
       "https://www.facebook.com",
       "https://www.google-analytics.com",
