@@ -1288,9 +1288,9 @@ function SectionEditorFields({
             />
           </label>
           <BooxConnectionStatus slug={p.ownerSlug} />
-          <div className="grid grid-cols-2 gap-2">
+          <div className={p.mode === "embed" ? "grid grid-cols-2 gap-2" : "grid grid-cols-1 gap-2"}>
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
-              Mode
+              How visitors book
               <select
                 className={INPUT_CLASS_NAME}
                 value={p.mode}
@@ -1301,8 +1301,9 @@ function SectionEditorFields({
                 <option value="button">Button (opens Boox)</option>
               </select>
             </label>
+            {p.mode === "embed" ? (
             <label className="block text-xs uppercase tracking-widest text-ivory-mute">
-              Theme
+              Frame theme
               <select
                 className={INPUT_CLASS_NAME}
                 value={p.theme}
@@ -1312,6 +1313,7 @@ function SectionEditorFields({
                 <option value="light">Light</option>
               </select>
             </label>
+            ) : null}
           </div>
           {p.mode === "native" ? (
             <>
