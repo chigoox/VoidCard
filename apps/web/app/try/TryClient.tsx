@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
+  CalendarCheck,
   Copy,
   Eye,
   EyeOff,
@@ -319,7 +320,7 @@ export default function TryClient() {
     });
   }
 
-  function addSection(kind: "link" | "phone" | "email" | "markdown" | "social") {
+  function addSection(kind: "link" | "phone" | "email" | "markdown" | "social" | "booking") {
     setSections((current) => {
       const handle = header.props.handle ?? "yourhandle";
       const nextSection =
@@ -331,7 +332,9 @@ export default function TryClient() {
               ? createMarkdownSection("**Short context block.**\n\nUse this for an intro, offer, or testimonial.")
               : kind === "social"
                 ? createSocialSection([{ platform: "instagram", handle }])
-                : createLinkSection("New link", "https://example.com", "pill");
+                : kind === "booking"
+                  ? createBookingSection(handle)
+                  : createLinkSection("New link", "https://example.com", "pill");
       return [...current, nextSection];
     });
     setAddMenuOpen(false);
@@ -467,6 +470,7 @@ export default function TryClient() {
                       username={header.props.handle}
                       isTop={section.id === firstVisibleSectionId}
                       topBleedOffset={previewStartsWithTopBleed ? "none" : "page"}
+                      showSamples
                     />
                   ))}
                 </div>
@@ -548,7 +552,7 @@ export default function TryClient() {
                 ) : null}
 
                 {addMenuOpen ? (
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     <button type="button" className="btn-ghost justify-center px-3 py-3 text-xs" onClick={() => addSection("link")}>
                       <Plus className="size-4" aria-hidden />
                       Link
@@ -568,6 +572,10 @@ export default function TryClient() {
                     <button type="button" className="btn-ghost justify-center px-3 py-3 text-xs" onClick={() => addSection("social")}>
                       <Sparkles className="size-4" aria-hidden />
                       Social
+                    </button>
+                    <button type="button" className="btn-ghost justify-center px-3 py-3 text-xs" onClick={() => addSection("booking")}>
+                      <CalendarCheck className="size-4" aria-hidden />
+                      Booking
                     </button>
                   </div>
                 ) : null}
@@ -659,6 +667,22 @@ export default function TryClient() {
                                 maxLength={180}
                               />
                             </Field>
+                          </>
+                        ) : null}
+
+                        {section.type === "booking" ? (
+                          <>
+                            <Field label="Heading">
+                              <input
+                                value={section.props.heading ?? ""}
+                                placeholder="Book an appointment"
+                                onChange={(event) => updateSection(section.id, (current) => current.type === "booking" ? { ...current, props: { ...current.props, heading: event.target.value || undefined } } : current)}
+                                className="input"
+                              />
+                            </Field>
+                            <p className="text-xs leading-5 text-ivory-mute">
+                              Clients pick a service and a time, then pay your deposit right on your page. These are example services — after you sign up, connect your Boox account and your real services and hours show up here.
+                            </p>
                           </>
                         ) : null}
 
@@ -972,6 +996,28 @@ function createHeaderSection(profile: HeaderProfile): Extract<Section, { type: "
   };
 }
 
+function createBookingSection(handle: string): Extract<Section, { type: "booking" }> {
+  const svc = (name: string, dollars: number, durationMinutes: number, description?: string) => ({ name, priceCents: dollars * 100, durationMinutes, description });
+  return {
+    id: crypto.randomUUID(),
+    type: "booking",
+    visible: true,
+    props: {
+      provider: "boox",
+      ownerSlug: handle,
+      mode: "native",
+      theme: "onyx",
+      height: 820,
+      ctaLabel: "Book now",
+      heading: "Book an appointment",
+      samples: {
+        depositCents: 2500,
+        services: [svc("Signature session", 85, 60, "Our most-booked service"), svc("Quick consult", 40, 30), svc("Full package", 180, 120, "Everything, start to finish")],
+      },
+    },
+  };
+}
+
 function createMarkdownSection(md: string): Extract<Section, { type: "markdown" }> {
   return {
     id: crypto.randomUUID(),
@@ -1056,6 +1102,8 @@ function sectionLabel(section: Section) {
       return "Social";
     case "markdown":
       return "Text";
+    case "booking":
+      return "Booking";
     default:
       return section.type;
   }
@@ -1075,6 +1123,8 @@ function sectionSummary(section: Section) {
       return `${section.props.items.length} profile${section.props.items.length === 1 ? "" : "s"}`;
     case "markdown":
       return section.props.md.replace(/[*_`>#-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 72) || "Text block";
+    case "booking":
+      return section.props.heading || "Book an appointment";
     default:
       return section.type;
   }
