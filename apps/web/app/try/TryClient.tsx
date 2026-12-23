@@ -441,7 +441,7 @@ export default function TryClient() {
             ) : null}
 
             <div className="mb-3 flex items-center justify-between">
-              <div>
+              <div className={mobilePreviewOpen ? "max-md:invisible" : undefined}>
                 <p className="text-xs uppercase tracking-widest text-ivory-mute">Live preview</p>
                 <p className="text-xs text-ivory-dim">{profileUrl.replace("https://", "")}</p>
               </div>
