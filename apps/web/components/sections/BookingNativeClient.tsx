@@ -37,6 +37,35 @@ const parseIso = (s: string) => {
   return new Date(y, m - 1, d);
 };
 
+export type BookedSummary = { service: string; date: string; time: string; minutes: number; business: string };
+
+const storeKey = (slug: string) => `vc-booking:${slug}`;
+
+/** "YYYY-MM-DD" + "HH:mm" (+ minutes) → floating local "YYYYMMDDTHHMMSS" for calendars. */
+function calStamp(date: string, time: string, addMinutes = 0) {
+  const [y, m, d] = date.split("-").map(Number);
+  const [hh, mm] = time.split(":").map(Number);
+  const dt = new Date(y, m - 1, d, hh, mm + addMinutes);
+  return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+}
+
+export function calendarLinks(b: BookedSummary) {
+  const start = calStamp(b.date, b.time);
+  const end = calStamp(b.date, b.time, b.minutes || 60);
+  const title = `${b.service}${b.business ? ` · ${b.business}` : ""}`;
+  const esc = (v: string) => v.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, " ");
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VoidCard//Booking//EN", "BEGIN:VEVENT",
+    `UID:${start}-${Math.random().toString(36).slice(2)}@voidcard`,
+    `DTSTAMP:${calStamp(new Date().toISOString().slice(0, 10), new Date().toTimeString().slice(0, 5))}`,
+    `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:${esc(title)}`, "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+  return {
+    ics: `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`,
+    google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${start}/${end}`,
+  };
+}
+
 function money(cents: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -117,6 +146,7 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<"booked" | "cancelled" | "sample" | null>(null);
+  const [booked, setBooked] = useState<BookedSummary | null>(null);
   const timesRef = useRef<HTMLDivElement | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLElement | null>(null);
@@ -129,13 +159,22 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
     const next = params.get("booked") === "1" ? "booked" : params.get("booking") === "cancelled" ? "cancelled" : null;
     if (!next) return;
     setNotice(next);
+    if (next === "booked") {
+      try {
+        const raw = window.sessionStorage.getItem(storeKey(slug));
+        if (raw) setBooked(JSON.parse(raw) as BookedSummary);
+        window.sessionStorage.removeItem(storeKey(slug));
+      } catch {
+        // storage unavailable: show the generic confirmation
+      }
+    }
     // Show the result where the customer left off, then tidy the URL so a
     // refresh or a shared link doesn't repeat the confirmation.
     window.setTimeout(() => rootRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
     for (const k of ["booked", "appt", "booking"]) params.delete(k);
     const qs = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
-  }, [isSample]);
+  }, [isSample, slug]);
 
   useEffect(() => {
     if (isSample || !slug) return;
@@ -236,6 +275,18 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
       });
       const body = await res.json().catch(() => null);
       if (res.ok && body?.url) {
+        try {
+          const summary: BookedSummary = {
+            service: service.name + (addons.length ? ` + ${addons.map((a) => a.name).join(", ")}` : ""),
+            date,
+            time,
+            minutes: totalMinutes,
+            business: profile.owner.name,
+          };
+          window.sessionStorage.setItem(storeKey(slug), JSON.stringify(summary));
+        } catch {
+          // fine — the confirmation just won't repeat the details
+        }
         window.location.assign(body.url);
         return;
       }
@@ -309,10 +360,39 @@ export function BookingNativeClient({ ownerSlug, heading, ctaLabel, externalUrl,
           <Check className="size-7" style={{ color: onAccent }} aria-hidden />
         </div>
         <h3 className="font-display text-3xl" style={{ color: "var(--vc-fg, #f4eee2)" }}>You&apos;re booked</h3>
+        {booked ? (
+          <p className="text-sm font-semibold" style={{ color: "var(--vc-fg, #f4eee2)" }}>
+            {booked.service}
+            <span className="block font-normal" style={{ color: MUTE }}>
+              {parseIso(booked.date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })} · {time12(booked.time)}
+            </span>
+          </p>
+        ) : null}
         <p className="mx-auto max-w-sm text-sm" style={{ color: MUTE }}>
           Your deposit went through. A confirmation with a link to reschedule or cancel is on its way to your email.
         </p>
-        <button type="button" onClick={() => setNotice(null)} className="text-xs underline underline-offset-4" style={{ color: ACCENT }}>
+        {booked ? (
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            <a
+              href={calendarLinks(booked).ics}
+              download="appointment.ics"
+              className="rounded-full px-4 py-2 text-xs font-semibold"
+              style={{ background: ACCENT, color: onAccent }}
+            >
+              Add to calendar
+            </a>
+            <a
+              href={calendarLinks(booked).google}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border px-4 py-2 text-xs font-semibold"
+              style={{ borderColor: SURFACE_BORDER, color: "var(--vc-fg, #f4eee2)" }}
+            >
+              Google Calendar
+            </a>
+          </div>
+        ) : null}
+        <button type="button" onClick={() => { setNotice(null); setBooked(null); }} className="block w-full text-xs underline underline-offset-4" style={{ color: ACCENT }}>
           Book another appointment
         </button>
       </div>,
