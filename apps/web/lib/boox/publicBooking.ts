@@ -36,7 +36,13 @@ export async function booxFetch(path: string, init?: RequestInit & { timeoutMs?:
       ...init,
       signal: controller.signal,
       cache: "no-store",
-      headers: { "Content-Type": "application/json", "x-ed5-client": "vcard", ...(init?.headers ?? {}) },
+      headers: {
+        "Content-Type": "application/json",
+        "x-ed5-client": "vcard",
+        // Boox only starts checkouts for trusted ED5 servers (VoidCard rate-limits per visitor).
+        ...(process.env.ED5_SERVICE_SECRET ? { Authorization: `Bearer ${process.env.ED5_SERVICE_SECRET}` } : {}),
+        ...(init?.headers ?? {}),
+      },
     });
   } finally {
     clearTimeout(timer);

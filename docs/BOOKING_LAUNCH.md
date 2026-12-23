@@ -25,6 +25,9 @@ the default mode for new sections). Both repos need their branch
 ## 2. Deploy VoidCard
 - `NEXT_PUBLIC_BOOX_URL` must point at the Boox deployment from step 1
   (default `https://boox.ed5enterprise.com`).
+- `ED5_SERVICE_SECRET` must be set on VoidCard with the same value as on Boox:
+  Boox only starts checkouts for requests carrying it (VoidCard already uses it
+  for its internal endpoints). Without it, checkout fails with 401.
 - Upstash rate limiting uses a new limiter key `booking_checkout`
   (6 attempts / 10 min per IP + business); no setup needed.
 
