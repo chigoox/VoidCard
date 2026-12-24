@@ -109,6 +109,7 @@ begin
   return claimed > 0;
 end $$;
 revoke all on function public.boox_claim_slot(text, text, text, text, int) from public, anon, authenticated;
+grant execute on function public.boox_claim_slot(text, text, text, text, int) to service_role;
 
 -- Live updates for the admin dashboard and calendar (RLS still applies).
 do $$
